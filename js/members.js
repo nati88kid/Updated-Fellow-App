@@ -12,7 +12,9 @@ function getMemberStatus(name) {
     maxDate = new Date(parseInt(jParts[0]), parseInt(jParts[1]) - 2, 1);
   } else {
     const validMonths = myPayments.map(p => cleanMonthString(p.AppliedMonth)).filter(m => m !== "");
-    if (validMonths.length === 0) return { text: "Data error", style: "text-slate-400 border-slate-700/50", monthsBehind: 0 };
+    if (validMonths.length === 0) {
+      return { text: "Data error", style: "text-slate-600 bg-slate-100 border-slate-200", monthsBehind: 0 };
+    }
     const parts = validMonths.sort().reverse()[0].split('-');
     maxDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, 1);
   }
@@ -20,9 +22,9 @@ function getMemberStatus(name) {
   const curDate = new Date(CURRENT_MONTH_STR + "-01");
   const diffMonths = (maxDate.getFullYear() - curDate.getFullYear()) * 12 + (maxDate.getMonth() - curDate.getMonth());
 
-  if (diffMonths === 0) return { text: "No overdue", style: "text-green-400 bg-green-900/30", monthsBehind: 0 };
-  if (diffMonths < 0) return { text: `${Math.abs(diffMonths)} month overdue`, style: "text-red-400 bg-red-900/30", monthsBehind: Math.abs(diffMonths) };
-  return { text: `${diffMonths} month advance payment`, style: "text-green-400 bg-green-900/30", monthsBehind: 0 };
+  if (diffMonths === 0) return { text: "Up to date", style: "text-emerald-700 bg-emerald-50 border-emerald-200", monthsBehind: 0 };
+  if (diffMonths < 0) return { text: `${Math.abs(diffMonths)} mo overdue`, style: "text-red-700 bg-red-50 border-red-200", monthsBehind: Math.abs(diffMonths) };
+  return { text: `${diffMonths} mo advance`, style: "text-emerald-700 bg-emerald-50 border-emerald-200", monthsBehind: 0 };
 }
 
 function avatarHTML(m, sizeClasses) {
@@ -33,9 +35,9 @@ function avatarHTML(m, sizeClasses) {
   }
 
   if (m.PhotoUrl) {
-    return `<img src="${m.PhotoUrl}" class="${sizeClasses} rounded-full object-cover border border-slate-600" alt="">`;
+    return `<img src="${m.PhotoUrl}" class="${sizeClasses} rounded-full object-cover border border-slate-200 shrink-0" alt="">`;
   }
-  return `<div class="${sizeClasses} rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center font-bold text-slate-300 tracking-wider">${initials}</div>`;
+  return `<div class="${sizeClasses} rounded-full bg-[#E6F0F0] border border-[#0F3D3E]/15 flex items-center justify-center font-bold text-[#0F3D3E] tracking-wider shrink-0">${initials}</div>`;
 }
 
 function renderMembersTab() {
@@ -43,11 +45,12 @@ function renderMembersTab() {
   if (!listUI) return;
   listUI.innerHTML = "";
 
-  const searchTerm = document.getElementById('member-search-input').value.toLowerCase();
+  const searchInput = document.getElementById('member-search-input');
+  const searchTerm = searchInput ? searchInput.value.toLowerCase() : "";
   const filteredMembers = appData.members.filter(m => String(m.FullName).toLowerCase().includes(searchTerm));
 
   if (filteredMembers.length === 0) {
-    listUI.innerHTML = `<p class="text-slate-500 text-sm italic text-center py-6">No members found.</p>`;
+    listUI.innerHTML = `<div class="swiss-card p-6 text-slate-400 text-sm text-center">No members found.</div>`;
     return;
   }
 
@@ -55,7 +58,17 @@ function renderMembersTab() {
     const name = m.FullName;
     const status = getMemberStatus(name);
     const safeName = String(name).replace(/'/g, "\\'");
-    listUI.innerHTML += `<div onclick="openEditModal('${safeName}')" class="bg-slate-800 rounded-xl p-3 border border-slate-700 flex items-center gap-3 hover:border-slate-400 cursor-pointer transition">${avatarHTML(m, "w-10 h-10 text-base")}<div><h3 class="font-bold text-white">${name}</h3><span class="text-xs px-2 py-0.5 rounded-full mt-1 inline-block ${status.style}">${status.text}</span></div></div>`;
+    listUI.innerHTML += `
+      <div onclick="openEditModal('${safeName}')" class="swiss-card p-3.5 flex items-center justify-between gap-3 hover:border-[#0F3D3E]/40 cursor-pointer transition">
+        <div class="flex items-center gap-3 min-w-0">
+          ${avatarHTML(m, "w-11 h-11 text-sm")}
+          <div class="min-w-0">
+            <h3 class="font-bold text-slate-900 text-sm truncate">${name}</h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border mt-1 inline-block ${status.style}">${status.text}</span>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right text-slate-300 text-xs pr-1"></i>
+      </div>`;
   });
 }
 
@@ -67,10 +80,10 @@ function validateNewMember() {
 
   if (name.length > 0 && email.includes('@') && typeElement) {
     btn.disabled = false;
-    btn.className = "mt-2 w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg text-sm transition shadow-lg";
+    btn.className = "mt-2 w-full swiss-btn-primary font-bold py-3 rounded-xl text-sm shadow-xs";
   } else {
     btn.disabled = true;
-    btn.className = "mt-2 w-full bg-blue-600/30 text-white/30 cursor-not-allowed font-bold py-3 rounded-lg text-sm transition border border-blue-800/30";
+    btn.className = "mt-2 w-full bg-slate-200 text-slate-400 cursor-not-allowed font-bold py-3 rounded-xl text-sm transition";
   }
 }
 
