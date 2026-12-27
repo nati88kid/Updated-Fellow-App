@@ -5,6 +5,7 @@ const googleProvider = new firebase.auth.GoogleAuthProvider();
 
 function showAuthError(message) {
   const errorEl = document.getElementById('auth-error');
+  if (!errorEl) return;
   errorEl.innerText = message;
   errorEl.classList.remove('hidden');
 }
@@ -77,15 +78,23 @@ function loginAsGuest() {
 
   document.getElementById('firebase-login-screen').style.display = 'none';
   document.getElementById('nav-user-controls').classList.replace('hidden', 'flex');
-  document.getElementById('nav-profile-pic').src = "https://ui-avatars.com/api/?name=Guest&background=1e293b&color=cbd5e1";
 
-  goHome();
-  applySecurityRules();
+  const guestAvatar = "https://ui-avatars.com/api/?name=Guest&background=0F3D3E&color=FFFFFF";
+  const navPic = document.getElementById('nav-profile-pic');
+  const menuPic = document.getElementById('menu-user-avatar');
+  if (navPic) navPic.src = guestAvatar;
+  if (menuPic) menuPic.src = guestAvatar;
+
+  forceHome();
+  applySecurityRules(true);
+  if (typeof renderUpcomingWidget === 'function') renderUpcomingWidget();
   if (typeof renderGallery === 'function') renderGallery();
 }
 
 function logOut() {
-  document.getElementById('my-profile-modal').classList.add('hidden');
+  closeCommandMenu();
+  const modal = document.getElementById('my-profile-modal');
+  if (modal) modal.classList.add('hidden');
 
   if (window.isGuestMode) {
     window.isGuestMode = false;
@@ -108,23 +117,33 @@ function loadNavProfilePic(firebaseUser) {
   const googlePhoto = firebaseUser.photoURL;
   const appPhoto = myProfile && myProfile.PhotoUrl ? myProfile.PhotoUrl : null;
   const fallbackName = myProfile && myProfile.FullName ? myProfile.FullName.trim() : 'User';
+  const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(fallbackName)}&background=0F3D3E&color=FFFFFF`;
+  const finalPhoto = googlePhoto || appPhoto || fallbackUrl;
 
-  const imgEl = document.getElementById('nav-profile-pic');
-  imgEl.onerror = function() {
-    this.src = "https://ui-avatars.com/api/?name=User&background=1e293b&color=cbd5e1";
-  };
+  ['nav-profile-pic', 'menu-user-avatar'].forEach(id => {
+    const imgEl = document.getElementById(id);
+    if (!imgEl) return;
+    imgEl.onerror = function() {
+      this.src = "https://ui-avatars.com/api/?name=User&background=0F3D3E&color=FFFFFF";
+    };
+    imgEl.src = finalPhoto;
+  });
+}
 
-  const finalPhoto = googlePhoto || appPhoto || `https://ui-avatars.com/api/?name=${encodeURIComponent(fallbackName)}&background=1e293b&color=cbd5e1`;
-  imgEl.src = finalPhoto;
+function openMyProfile() {
+  closeCommandMenu();
+  updateMyProfileModal();
+  const modal = document.getElementById('my-profile-modal');
+  if (modal) modal.classList.remove('hidden');
 }
 
 function updateMyProfileModal() {
   if (window.isGuestMode) {
-    document.getElementById('my-profile-name').innerText = "Guest User";
-    document.getElementById('my-profile-email').innerText = "N/A";
-    document.getElementById('my-profile-phone').innerText = "N/A";
-    document.getElementById('my-profile-city').innerText = "N/A";
-    document.getElementById('my-profile-avatar').src = "https://ui-avatars.com/api/?name=Guest&background=1e293b&color=cbd5e1";
+    document.getElementById('my-profile-name').innerText = "Guest Visitor";
+    document.getElementById('my-profile-email').innerText = "Guest Mode";
+    document.getElementById('my-profile-phone').innerText = "—";
+    document.getElementById('my-profile-city').innerText = "—";
+    document.getElementById('my-profile-avatar').src = "https://ui-avatars.com/api/?name=Guest&background=0F3D3E&color=FFFFFF";
     document.getElementById('my-profile-total-paid').innerText = "N/A";
     return;
   }
@@ -139,57 +158,56 @@ function updateMyProfileModal() {
     let phone = myProfile.Phone || "Not provided";
     if (phone && !phone.startsWith("+420") && phone !== "Not provided") phone = "+420 " + phone;
     document.getElementById('my-profile-phone').innerText = phone;
-
     document.getElementById('my-profile-city').innerText = myProfile.City || "Not provided";
 
     const fallbackName = myProfile.FullName || 'User';
-    const finalPhoto = myProfile.PhotoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(fallbackName)}&background=1e293b&color=cbd5e1`;
+    const finalPhoto = myProfile.PhotoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(fallbackName)}&background=0F3D3E&color=FFFFFF`;
     document.getElementById('my-profile-avatar').src = finalPhoto;
 
     let totalPaid = 0;
     const myPayments = appData.payments.filter(p => String(p.MemberName).toLowerCase() === String(myProfile.FullName).toLowerCase());
     myPayments.forEach(p => totalPaid += Number(p.Amount));
-    document.getElementById('my-profile-total-paid').innerText = totalPaid + " CZK";
+    document.getElementById('my-profile-total-paid').innerText = totalPaid.toLocaleString() + " CZK";
   }
 }
 
 // ==========================================
-// ROLE-BASED DASHBOARD ROUTING
+// ROLE CHECKS & SOFT SWISS COMMAND MENU BUILDER
 // ==========================================
-function applySecurityRules() {
-  if (!currentUserEmail && !window.isGuestMode) return;
-
-  const masterDash = document.getElementById('dashboard-master');
-  const normalDash = document.getElementById('dashboard-normal');
-  const coordDash = document.getElementById('dashboard-coordinator');
-  const financeDash = document.getElementById('dashboard-finance');
-
-  if (masterDash) masterDash.classList.remove('active', 'hidden');
-  if (normalDash) normalDash.classList.remove('active', 'hidden');
-  if (coordDash) coordDash.classList.remove('active', 'hidden');
-  if (financeDash) financeDash.classList.remove('active', 'hidden');
-
-  if (window.isGuestMode) {
-    const welcomeText = document.getElementById('normal-welcome-name');
-    if (welcomeText) welcomeText.innerText = "Guest";
-    if (normalDash) normalDash.classList.add('active');
-
-    const navBar = document.getElementById('bottom-nav-bar');
-    if (navBar) navBar.style.display = 'none';
-    return;
-  }
+function canUserManageGallery() {
+  if (window.isGuestMode || !currentUserEmail) return false;
+  if (ADMIN_EMAILS.includes(currentUserEmail)) return true;
 
   const myProfile = appData.members.find(m => String(m.Email).trim().toLowerCase() === currentUserEmail);
-  const myName = myProfile ? myProfile.FullName : "Unknown";
-  const firstName = myName.split(' ')[0];
+  const myName = myProfile ? myProfile.FullName : null;
+  if (!myName) return false;
 
-  const mySmallGroups = appData.groups.filter(g => {
+  const mediaGroup = appData.ministries.find(m => String(m.GroupName).trim().toLowerCase() === 'media');
+  if (!mediaGroup) return false;
+
+  const coords = String(mediaGroup.Coordinator || "").toLowerCase();
+  const mems = String(mediaGroup.MembersList || "").toLowerCase();
+  const me = myName.toLowerCase();
+  return coords.includes(me) || mems.includes(me);
+}
+
+function applySecurityRules(navigateHome = false) {
+  if (!currentUserEmail && !window.isGuestMode) return;
+
+  const myProfile = window.isGuestMode
+    ? null
+    : appData.members.find(m => String(m.Email).trim().toLowerCase() === currentUserEmail);
+  const myName = window.isGuestMode ? "Guest Visitor" : (myProfile ? myProfile.FullName : currentUserEmail.split('@')[0]);
+
+  const isAdmin = !window.isGuestMode && ADMIN_EMAILS.includes(currentUserEmail);
+
+  const mySmallGroups = window.isGuestMode ? [] : appData.groups.filter(g => {
     if (!g.Coordinator) return false;
     const leaders = String(g.Coordinator).toLowerCase().split(',').map(s => s.trim());
     return leaders.includes(myName.toLowerCase());
   });
 
-  const myMinistries = appData.ministries.filter(m => {
+  const myMinistries = window.isGuestMode ? [] : appData.ministries.filter(m => {
     if (!m.Coordinator) return false;
     const leaders = String(m.Coordinator).toLowerCase().split(',').map(s => s.trim());
     return leaders.includes(myName.toLowerCase());
@@ -198,71 +216,125 @@ function applySecurityRules() {
   const isCoordinator = mySmallGroups.length > 0 || myMinistries.length > 0;
 
   const financeGroup = appData.ministries.find(m => String(m.GroupName).toLowerCase() === 'finance');
-  const isFinance = financeGroup && financeGroup.MembersList &&
+  const isFinance = !window.isGuestMode && financeGroup && financeGroup.MembersList &&
     String(financeGroup.MembersList).toLowerCase().split(',').map(s => s.trim()).includes(myName.toLowerCase());
 
-  function buildTeamButtons(containerId) {
-    const teamsList = document.getElementById(containerId);
-    if (!teamsList) return;
+  const isMedia = canUserManageGallery();
 
-    let finalHTML = "";
-    mySmallGroups.forEach(g => {
-      const safeName = String(g.GroupName).replace(/'/g, "\\'");
-      finalHTML += `
-        <button onclick="openCoordinatorTeam('${safeName}', 'group')" class="w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-4 hover:bg-slate-700 transition text-left mb-3">
-          <div class="bg-teal-900/50 p-4 rounded-full text-teal-400 text-2xl w-14 h-14 flex items-center justify-center shrink-0"><i class="fa-solid fa-users-rays"></i></div>
-          <div><h2 class="text-lg font-bold text-white">${g.GroupName}</h2><p class="text-xs text-slate-400">Small Group</p></div>
-        </button>`;
-    });
+  // Update Command Menu Header Identity
+  const nameEl = document.getElementById('menu-user-name');
+  const roleEl = document.getElementById('menu-user-role-badge');
+  if (nameEl) nameEl.innerText = myName;
 
-    myMinistries.forEach(m => {
-      const safeName = String(m.GroupName).replace(/'/g, "\\'");
-      finalHTML += `
-        <button onclick="openCoordinatorTeam('${safeName}', 'ministry')" class="w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-4 hover:bg-slate-700 transition text-left mb-3">
-          <div class="bg-indigo-900/40 p-4 rounded-full text-indigo-400 text-2xl w-14 h-14 flex items-center justify-center shrink-0"><i class="fa-solid fa-church"></i></div>
-          <div><h2 class="text-lg font-bold text-white">${m.GroupName}</h2><p class="text-xs text-slate-400">Ministry Group</p></div>
-        </button>`;
-    });
+  let roleLabel = "Member";
+  if (window.isGuestMode) roleLabel = "Guest Access";
+  else if (isAdmin) roleLabel = "Administrator";
+  else if (isFinance) roleLabel = "Treasury Team";
+  else if (isCoordinator) roleLabel = "Team Leader";
+  else if (isMedia) roleLabel = "Media Team";
+  if (roleEl) roleEl.innerText = roleLabel;
 
-    teamsList.innerHTML = finalHTML;
+  // Build Role-Based Command Sheet Tiles
+  const menuContainer = document.getElementById('menu-dynamic-items');
+  if (menuContainer) {
+    let html = "";
+
+    const tiles = [];
+    if (isAdmin || isFinance) {
+      tiles.push({ section: 'members', label: 'People', sub: 'Directory', icon: 'fa-address-book' });
+      tiles.push({ section: 'finance', label: 'Treasury', sub: 'Giving & Reports', icon: 'fa-vault' });
+    }
+    if (isAdmin) {
+      tiles.push({ section: 'programs', label: 'Schedule', sub: 'Events & Roles', icon: 'fa-calendar-days' });
+      tiles.push({ section: 'announcements', label: 'Broadcast', sub: 'Email Blasts', icon: 'fa-bullhorn' });
+      tiles.push({ section: 'groups', label: 'Small Groups', sub: 'Cell Rosters', icon: 'fa-users-rays' });
+      tiles.push({ section: 'ministries', label: 'Ministries', sub: 'Service Teams', icon: 'fa-church' });
+    }
+    if (isMedia) {
+      tiles.push({ section: 'gallery-manage', label: 'Media & Photos', sub: 'Upload Gallery', icon: 'fa-images' });
+    }
+
+    if (tiles.length > 0) {
+      html += `<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-1">Workspace</p>`;
+      html += `<div class="grid grid-cols-2 gap-2.5 mb-4">`;
+      tiles.forEach(t => {
+        html += `
+          <button onclick="openAppSection('${t.section}')" class="flex items-center gap-3 p-3 rounded-2xl bg-[#F8FAFC] hover:bg-[#E6F0F0] border border-slate-200/80 hover:border-[#0F3D3E]/30 transition text-left group">
+            <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-[#0F3D3E] flex items-center justify-center shrink-0 shadow-xs group-hover:bg-[#0F3D3E] group-hover:text-white transition">
+              <i class="fa-solid ${t.icon} text-sm"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900 truncate">${t.label}</p>
+              <p class="text-[10px] text-slate-500 truncate">${t.sub}</p>
+            </div>
+          </button>`;
+      });
+      html += `</div>`;
+    }
+
+    if (isCoordinator) {
+      html += `<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-1">My Teams</p>`;
+      html += `<div class="space-y-2 mb-4">`;
+      mySmallGroups.forEach(g => {
+        const safeName = String(g.GroupName).replace(/'/g, "\\'");
+        html += `
+          <button onclick="closeCommandMenu(); openCoordinatorTeam('${safeName}', 'group')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-[#F8FAFC] hover:bg-[#E6F0F0] border border-slate-200/80 transition text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-[#E6F0F0] text-[#0F3D3E] flex items-center justify-center"><i class="fa-solid fa-users-rays text-xs"></i></div>
+              <div>
+                <p class="text-xs font-bold text-slate-900">${g.GroupName}</p>
+                <p class="text-[10px] text-slate-500">Small Group</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+          </button>`;
+      });
+      myMinistries.forEach(m => {
+        const safeName = String(m.GroupName).replace(/'/g, "\\'");
+        html += `
+          <button onclick="closeCommandMenu(); openCoordinatorTeam('${safeName}', 'ministry')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-[#F8FAFC] hover:bg-[#E6F0F0] border border-slate-200/80 transition text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-[#E6F0F0] text-[#0F3D3E] flex items-center justify-center"><i class="fa-solid fa-church text-xs"></i></div>
+              <div>
+                <p class="text-xs font-bold text-slate-900">${m.GroupName}</p>
+                <p class="text-[10px] text-slate-500">Ministry Team</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+          </button>`;
+      });
+      html += `</div>`;
+    }
+
+    // Standard Footer Links
+    html += `
+      <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+        <button onclick="forceHome()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-house text-[11px]"></i> Home
+        </button>
+        <button onclick="openAppSection('about')" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-circle-info text-[11px]"></i> About
+        </button>
+        <button onclick="logOut()" class="py-2.5 px-3.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+        </button>
+      </div>`;
+
+    menuContainer.innerHTML = html;
   }
 
-  if (ADMIN_EMAILS.includes(currentUserEmail)) {
-    const welcomeText = document.getElementById('admin-welcome-name');
-    if (welcomeText) welcomeText.innerText = firstName;
+  // Strict GDPR lock for Guest Mode
+  if (window.isGuestMode) {
+    const navBar = document.getElementById('bottom-nav-bar');
+    if (navBar) navBar.style.display = 'none';
+  }
 
-    const adminHybridSection = document.getElementById('admin-coordinator-section');
-    if (isCoordinator && adminHybridSection) {
-      adminHybridSection.classList.remove('hidden');
-      buildTeamButtons('admin-teams-list');
-    } else if (adminHybridSection) {
-      adminHybridSection.classList.add('hidden');
-    }
-    if (masterDash) masterDash.classList.add('active');
-
-  } else if (isFinance) {
-    const welcomeText = document.getElementById('finance-welcome-name');
-    if (welcomeText) welcomeText.innerText = firstName;
-
-    const hybridSection = document.getElementById('finance-coordinator-section');
-    if (isCoordinator && hybridSection) {
-      hybridSection.classList.remove('hidden');
-      buildTeamButtons('finance-teams-list');
-    } else if (hybridSection) {
-      hybridSection.classList.add('hidden');
-    }
-    if (financeDash) financeDash.classList.add('active');
-
-  } else if (isCoordinator) {
-    const welcomeText = document.getElementById('coord-welcome-name');
-    if (welcomeText) welcomeText.innerText = firstName;
-    buildTeamButtons('coord-teams-list');
-    if (coordDash) coordDash.classList.add('active');
-
-  } else {
-    const welcomeText = document.getElementById('normal-welcome-name');
-    if (welcomeText) welcomeText.innerText = firstName;
-    if (normalDash) normalDash.classList.add('active');
+  // Activate Home if requested or if no screen is currently open
+  const anyActive = document.querySelector('.tab-content.active');
+  if (navigateHome || !anyActive) {
+    document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
+    const homeDash = document.getElementById('dashboard-home');
+    if (homeDash) homeDash.classList.add('active');
   }
 }
 
@@ -275,8 +347,9 @@ firebase.auth().onAuthStateChanged((user) => {
     loadNavProfilePic(user);
 
     document.getElementById('firebase-login-screen').style.display = 'none';
-    goHome();
-    applySecurityRules();
+    forceHome();
+    applySecurityRules(true);
+    if (typeof renderUpcomingWidget === 'function') renderUpcomingWidget();
     if (typeof renderGallery === 'function') renderGallery();
   } else {
     currentUserEmail = "";
