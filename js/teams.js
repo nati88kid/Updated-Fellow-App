@@ -21,7 +21,7 @@ function filterNames(type) {
     dropdown.classList.remove('hidden');
     matches.forEach(m => {
       const safeName = String(m.FullName).replace(/'/g, "\\'");
-      dropdown.innerHTML += `<div onclick="selectName('${type}', '${safeName}')" class="px-3 py-2 text-sm text-white hover:bg-blue-600 cursor-pointer border-b border-slate-600 last:border-0">${m.FullName}</div>`;
+      dropdown.innerHTML += `<div onclick="selectName('${type}', '${safeName}')" class="px-3.5 py-2.5 text-sm text-slate-800 hover:bg-[#E6F0F0] cursor-pointer border-b border-slate-100 last:border-0">${m.FullName}</div>`;
     });
   } else {
     dropdown.classList.add('hidden');
@@ -86,7 +86,7 @@ function renderGroupsTab() {
   list.innerHTML = "";
 
   if ((appData.groups || []).length === 0) {
-    list.innerHTML = `<p class="text-sm text-slate-500 italic text-center py-6">No groups created yet.</p>`;
+    list.innerHTML = `<div class="swiss-card p-6 text-sm text-slate-400 text-center">No small groups created yet.</div>`;
     return;
   }
 
@@ -95,7 +95,14 @@ function renderGroupsTab() {
     const mems = g.MembersList ? String(g.MembersList).split(',').filter(m => m !== "") : [];
     const coord = g.Coordinator || "Unassigned";
     const safeName = String(gName).replace(/'/g, "\\'");
-    list.innerHTML += `<div onclick="openGroupModal('${safeName}')" class="bg-slate-800 rounded-xl p-4 border border-slate-700 flex justify-between items-center cursor-pointer hover:border-teal-400 transition shadow mb-3"><div><h3 class="font-bold text-white text-lg">${gName}</h3><p class="text-xs text-slate-400 mt-1"><span class="text-teal-400"><i class="fa-solid fa-star"></i> ${coord}</span> • ${mems.length} Members</p></div><i class="fa-solid fa-chevron-right text-slate-500"></i></div>`;
+    list.innerHTML += `
+      <div onclick="openGroupModal('${safeName}')" class="swiss-card p-4 flex justify-between items-center cursor-pointer hover:border-[#0F3D3E]/40 transition">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">${gName}</h3>
+          <p class="text-xs text-slate-500 mt-1"><span class="font-semibold text-[#0F3D3E]"><i class="fa-solid fa-star text-[10px] mr-1"></i>${coord}</span> &bull; ${mems.length} Members</p>
+        </div>
+        <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+      </div>`;
   });
 }
 
@@ -139,17 +146,31 @@ function updateGroupUI() {
   if (activeGroupEdit.coordinator) {
     count++;
     const safeC = String(activeGroupEdit.coordinator).replace(/'/g, "\\'");
-    memList.innerHTML += `<div class="bg-teal-900/40 border border-teal-700/50 rounded-lg p-3 flex justify-between items-center shadow"><div><p class="text-sm font-bold text-white">${activeGroupEdit.coordinator}</p><p class="text-[10px] uppercase font-bold text-teal-400 mt-0.5"><i class="fa-solid fa-star mr-1"></i>Coordinator</p></div><button onclick="removePersonFromGroup('${safeC}', true)" class="text-slate-500 hover:text-red-400 p-2"><i class="fa-solid fa-trash-can"></i></button></div>`;
+    memList.innerHTML += `
+      <div class="bg-[#E6F0F0] border border-[#0F3D3E]/20 rounded-xl p-3 flex justify-between items-center">
+        <div>
+          <p class="text-sm font-bold text-slate-900">${activeGroupEdit.coordinator}</p>
+          <p class="text-[10px] uppercase font-bold text-[#0F3D3E] mt-0.5"><i class="fa-solid fa-star mr-1"></i>Coordinator</p>
+        </div>
+        <button onclick="removePersonFromGroup('${safeC}', true)" class="text-slate-400 hover:text-red-500 p-2"><i class="fa-solid fa-trash-can"></i></button>
+      </div>`;
   }
 
   activeGroupEdit.members.forEach(m => {
     count++;
     const safeM = String(m).replace(/'/g, "\\'");
-    memList.innerHTML += `<div class="bg-slate-800 border border-slate-700 rounded-lg p-3 flex justify-between items-center"><div><p class="text-sm font-bold text-slate-300">${m}</p><p class="text-[10px] uppercase font-bold text-slate-500 mt-0.5">Member</p></div><button onclick="removePersonFromGroup('${safeM}', false)" class="text-slate-500 hover:text-red-400 p-2"><i class="fa-solid fa-trash-can"></i></button></div>`;
+    memList.innerHTML += `
+      <div class="bg-white border border-slate-200 rounded-xl p-3 flex justify-between items-center">
+        <div>
+          <p class="text-sm font-semibold text-slate-800">${m}</p>
+          <p class="text-[10px] uppercase font-bold text-slate-400 mt-0.5">Member</p>
+        </div>
+        <button onclick="removePersonFromGroup('${safeM}', false)" class="text-slate-400 hover:text-red-500 p-2"><i class="fa-solid fa-trash-can"></i></button>
+      </div>`;
   });
 
   if (count === 0) {
-    memList.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-4">No one added to this roster yet.</p>`;
+    memList.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-4">No one added to this roster yet.</p>`;
   }
   document.getElementById('group-mem-count').innerText = count;
 }
@@ -179,7 +200,7 @@ function renderMinistriesTab() {
   list.innerHTML = "";
 
   if ((appData.ministries || []).length === 0) {
-    list.innerHTML = `<p class="text-sm text-slate-500 italic text-center py-6">No ministries found.</p>`;
+    list.innerHTML = `<div class="swiss-card p-6 text-sm text-slate-400 text-center">No ministries found.</div>`;
     return;
   }
 
@@ -188,7 +209,14 @@ function renderMinistriesTab() {
     const mems = g.MembersList ? String(g.MembersList).split(',').filter(m => m !== "") : [];
     const coord = g.Coordinator || "Unassigned";
     const safeName = String(gName).replace(/'/g, "\\'");
-    list.innerHTML += `<div onclick="openMinistryModal('${safeName}')" class="bg-slate-800 rounded-xl p-4 border border-slate-700 flex justify-between items-center cursor-pointer hover:border-indigo-400 transition shadow mb-3"><div><h3 class="font-bold text-white text-lg">${gName}</h3><p class="text-xs text-slate-400 mt-1"><span class="text-indigo-400"><i class="fa-solid fa-star"></i> ${coord}</span> • ${mems.length} Members</p></div><i class="fa-solid fa-chevron-right text-slate-500"></i></div>`;
+    list.innerHTML += `
+      <div onclick="openMinistryModal('${safeName}')" class="swiss-card p-4 flex justify-between items-center cursor-pointer hover:border-[#0F3D3E]/40 transition">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">${gName}</h3>
+          <p class="text-xs text-slate-500 mt-1"><span class="font-semibold text-[#0F3D3E]"><i class="fa-solid fa-star text-[10px] mr-1"></i>${coord}</span> &bull; ${mems.length} Members</p>
+        </div>
+        <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+      </div>`;
   });
 }
 
@@ -255,17 +283,31 @@ function updateMinistryUI() {
   if (activeMinistryEdit.coordinator) {
     count++;
     const safeC = String(activeMinistryEdit.coordinator).replace(/'/g, "\\'");
-    memList.innerHTML += `<div class="bg-indigo-900/40 border border-indigo-700/50 rounded-lg p-3 flex justify-between items-center shadow"><div><p class="text-sm font-bold text-white">${activeMinistryEdit.coordinator}</p><p class="text-[10px] uppercase font-bold text-indigo-400 mt-0.5"><i class="fa-solid fa-star mr-1"></i>Leader</p></div><button onclick="removePersonFromMinistry('${safeC}', true)" class="text-slate-500 hover:text-red-400 p-2"><i class="fa-solid fa-trash-can"></i></button></div>`;
+    memList.innerHTML += `
+      <div class="bg-[#E6F0F0] border border-[#0F3D3E]/20 rounded-xl p-3 flex justify-between items-center">
+        <div>
+          <p class="text-sm font-bold text-slate-900">${activeMinistryEdit.coordinator}</p>
+          <p class="text-[10px] uppercase font-bold text-[#0F3D3E] mt-0.5"><i class="fa-solid fa-star mr-1"></i>Leader</p>
+        </div>
+        <button onclick="removePersonFromMinistry('${safeC}', true)" class="text-slate-400 hover:text-red-500 p-2"><i class="fa-solid fa-trash-can"></i></button>
+      </div>`;
   }
 
   activeMinistryEdit.members.forEach(m => {
     count++;
     const safeM = String(m).replace(/'/g, "\\'");
-    memList.innerHTML += `<div class="bg-slate-800 border border-slate-700 rounded-lg p-3 flex justify-between items-center"><div><p class="text-sm font-bold text-slate-300">${m}</p><p class="text-[10px] uppercase font-bold text-slate-500 mt-0.5">Member</p></div><button onclick="removePersonFromMinistry('${safeM}', false)" class="text-slate-500 hover:text-red-400 p-2"><i class="fa-solid fa-trash-can"></i></button></div>`;
+    memList.innerHTML += `
+      <div class="bg-white border border-slate-200 rounded-xl p-3 flex justify-between items-center">
+        <div>
+          <p class="text-sm font-semibold text-slate-800">${m}</p>
+          <p class="text-[10px] uppercase font-bold text-slate-400 mt-0.5">Member</p>
+        </div>
+        <button onclick="removePersonFromMinistry('${safeM}', false)" class="text-slate-400 hover:text-red-500 p-2"><i class="fa-solid fa-trash-can"></i></button>
+      </div>`;
   });
 
   if (count === 0) {
-    memList.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-4">No one added to this roster yet.</p>`;
+    memList.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-4">No one added to this roster yet.</p>`;
   }
   document.getElementById('ministry-mem-count').innerText = count;
 }
@@ -290,7 +332,13 @@ async function deleteMinistry() {
 // 3. COORDINATOR TEAM ROOM & EMAIL
 // ==========================================
 function openCoordinatorTeam(groupName, type) {
-  document.getElementById('btn-home').classList.add('hidden');
+  const navBar = document.getElementById('bottom-nav-bar');
+  if (navBar) navBar.style.display = 'none';
+
+  const backBtn = document.getElementById('btn-home');
+  if (backBtn) backBtn.classList.remove('hidden');
+
+  if (typeof setHeaderTitle === 'function') setHeaderTitle('coord-manage');
   switchTab('coord-manage');
 
   document.getElementById('coord-manage-title').innerText = groupName;
@@ -300,12 +348,11 @@ function openCoordinatorTeam(groupName, type) {
   if (type === 'group') {
     teamData = appData.groups.find(g => String(g.GroupName) === groupName);
     typeText.innerText = "Small Group";
-    typeText.className = "text-xs font-bold text-teal-400 uppercase tracking-wider mt-1";
   } else {
     teamData = appData.ministries.find(m => String(m.GroupName) === groupName);
-    typeText.innerText = "Ministry Group";
-    typeText.className = "text-xs font-bold text-indigo-400 uppercase tracking-wider mt-1";
+    typeText.innerText = "Ministry Team";
   }
+  typeText.className = "text-[11px] font-bold text-[#0F3D3E] uppercase tracking-wider mt-0.5";
   if (!teamData) return;
 
   const membersList = [];
@@ -321,7 +368,7 @@ function openCoordinatorTeam(groupName, type) {
   rosterDiv.innerHTML = "";
 
   if (membersList.length === 0) {
-    rosterDiv.innerHTML = `<p class="text-sm text-slate-500 italic text-center py-6">No members found in this roster.</p>`;
+    rosterDiv.innerHTML = `<div class="swiss-card p-6 text-sm text-slate-400 text-center">No members found in this roster.</div>`;
     return;
   }
 
@@ -332,25 +379,24 @@ function openCoordinatorTeam(groupName, type) {
     if (cleanPhone && !cleanPhone.startsWith("+420")) cleanPhone = "+420" + cleanPhone;
 
     const phoneButtonHTML = cleanPhone
-      ? `<a href="tel:${cleanPhone}" class="bg-slate-700 hover:bg-slate-600 text-white p-3 rounded-xl border border-slate-600 transition shadow"><i class="fa-solid fa-phone"></i></a>`
-      : `<button disabled class="bg-slate-800 text-slate-600 p-3 rounded-xl border border-slate-700"><i class="fa-solid fa-phone-slash"></i></button>`;
+      ? `<a href="tel:${cleanPhone}" class="bg-[#E6F0F0] hover:bg-[#0F3D3E] text-[#0F3D3E] hover:text-white w-10 h-10 rounded-xl flex items-center justify-center transition"><i class="fa-solid fa-phone text-sm"></i></a>`
+      : `<button disabled class="bg-slate-100 text-slate-300 w-10 h-10 rounded-xl flex items-center justify-center"><i class="fa-solid fa-phone-slash text-sm"></i></button>`;
 
     const avatar = directoryInfo && directoryInfo.PhotoUrl
-      ? `<img src="${directoryInfo.PhotoUrl}" class="w-12 h-12 rounded-full object-cover border-2 border-slate-600 bg-slate-700">`
-      : `<div class="w-12 h-12 rounded-full bg-slate-700 border-2 border-slate-600 flex items-center justify-center font-bold text-slate-300 text-lg">${person.name.charAt(0)}</div>`;
+      ? `<img src="${directoryInfo.PhotoUrl}" class="w-11 h-11 rounded-full object-cover border border-slate-200">`
+      : `<div class="w-11 h-11 rounded-full bg-[#E6F0F0] border border-[#0F3D3E]/15 flex items-center justify-center font-bold text-[#0F3D3E] text-sm">${person.name.charAt(0)}</div>`;
 
     rosterDiv.innerHTML += `
-      <div class="bg-slate-800 rounded-xl p-3 border border-slate-700 flex justify-between items-center shadow-sm">
+      <div class="swiss-card p-3.5 flex justify-between items-center">
         <div class="flex items-center gap-3">
           ${avatar}
           <div>
-            <h4 class="font-bold text-white text-sm">${person.name}</h4>
+            <h4 class="font-bold text-slate-900 text-sm">${person.name}</h4>
             <p class="text-[10px] uppercase font-bold text-slate-400 mt-0.5">${person.role}</p>
           </div>
         </div>
         ${phoneButtonHTML}
-      </div>
-    `;
+      </div>`;
   });
 }
 
