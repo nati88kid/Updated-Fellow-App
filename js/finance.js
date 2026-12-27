@@ -1,5 +1,5 @@
 // ==========================================
-// FINANCE STATE & HELPERS
+// TREASURY STATE & HELPERS
 // ==========================================
 let reportLimitMonths = 5;
 let reportLimitGives = 5;
@@ -30,7 +30,7 @@ function filterPayMembers() {
     dropdown.classList.remove('hidden');
     matches.forEach(m => {
       const safeName = String(m.FullName).replace(/'/g, "\\'");
-      dropdown.innerHTML += `<div onclick="selectPayMember('${safeName}')" class="px-3 py-3 text-sm text-white hover:bg-blue-600 cursor-pointer border-b border-slate-600 last:border-0">${m.FullName}</div>`;
+      dropdown.innerHTML += `<div onclick="selectPayMember('${safeName}')" class="px-3.5 py-2.5 text-sm text-slate-800 hover:bg-[#E6F0F0] cursor-pointer border-b border-slate-100 last:border-0">${m.FullName}</div>`;
     });
   } else {
     dropdown.classList.add('hidden');
@@ -62,7 +62,7 @@ function renderPayTab() {
   if (!activeName) {
     if (card) card.classList.add('hidden');
     if (controls) controls.classList.add('hidden');
-    if (hList) hList.innerHTML = '<p class="text-sm text-slate-500 italic py-6 text-center">Search for a member to view their profile.</p>';
+    if (hList) hList.innerHTML = '<div class="swiss-card p-6 text-sm text-slate-400 text-center">Search for a member above to record or review contributions.</div>';
     return;
   }
 
@@ -96,11 +96,11 @@ function renderPayTab() {
 
   document.getElementById('pay-card-name').innerText = activeName;
   document.getElementById('pay-card-status').innerText = stat.text;
-  document.getElementById('pay-card-status').className = `text-[9px] font-black uppercase px-2 py-0.5 rounded border mt-1.5 inline-block ${stat.style} ${stat.style.replace('bg-', 'border-')}`;
+  document.getElementById('pay-card-status').className = `text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border mt-1.5 inline-block ${stat.style}`;
 
-  if (stat.style.includes('green')) topBar.className = "absolute top-0 left-0 w-full h-1 bg-green-500 shadow-[0_0_10px_rgba(34,197,94,1)]";
-  else if (stat.style.includes('red')) topBar.className = "absolute top-0 left-0 w-full h-1 bg-red-500 shadow-[0_0_10px_rgba(239,68,68,1)]";
-  else topBar.className = "absolute top-0 left-0 w-full h-1 bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,1)]";
+  if (stat.style.includes('emerald')) topBar.className = "absolute top-0 left-0 w-full h-1.5 bg-emerald-500";
+  else if (stat.style.includes('red')) topBar.className = "absolute top-0 left-0 w-full h-1.5 bg-red-500";
+  else topBar.className = "absolute top-0 left-0 w-full h-1.5 bg-[#0F3D3E]";
 
   const memberInfo = appData.members.find(m => String(m.FullName).toLowerCase() === String(activeName).toLowerCase());
   const avatarDiv = document.getElementById('pay-card-avatar');
@@ -113,15 +113,15 @@ function renderPayTab() {
   if (stat.monthsBehind >= 3) {
     const safeName = String(activeName).replace(/'/g, "\\'");
     wCont.innerHTML = `
-      <div class="bg-red-900/30 border border-red-800/50 rounded-xl p-3 flex justify-between items-center gap-3">
-        <div class="flex items-start gap-3">
-          <i class="fa-solid fa-triangle-exclamation text-red-400 mt-1"></i>
+      <div class="bg-red-50 border border-red-200 rounded-xl p-3 flex justify-between items-center gap-3">
+        <div class="flex items-start gap-2.5">
+          <i class="fa-solid fa-triangle-exclamation text-red-500 mt-0.5"></i>
           <div>
-            <p class="text-sm font-bold text-red-400 leading-tight">${stat.monthsBehind} month unpaid bill</p>
-            <p class="text-[10px] text-red-300 mt-0.5">Balance needs updating.</p>
+            <p class="text-xs font-bold text-red-700 leading-tight">${stat.monthsBehind} months unpaid</p>
+            <p class="text-[11px] text-red-600/80 mt-0.5">Balance needs updating.</p>
           </div>
         </div>
-        <button onclick="sendPaymentReminder('${safeName}', 'monthly', ${stat.monthsBehind})" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition shadow flex items-center gap-1.5 shrink-0">
+        <button onclick="sendPaymentReminder('${safeName}', 'monthly', ${stat.monthsBehind})" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition shadow-xs flex items-center gap-1.5 shrink-0">
           <i class="fa-solid fa-paper-plane"></i> Remind
         </button>
       </div>`;
@@ -131,16 +131,25 @@ function renderPayTab() {
 
   let lifetimeTotal = 0;
   myP.forEach(p => lifetimeTotal += Number(p.Amount));
-  document.getElementById('pay-card-lifetime').innerText = lifetimeTotal + " CZK";
+  document.getElementById('pay-card-lifetime').innerText = lifetimeTotal.toLocaleString() + " CZK";
 
   hList.innerHTML = "";
   if (myP.length === 0) {
-    hList.innerHTML = `<p class="text-sm text-slate-500 italic py-2 text-center">No payment history yet.</p>`;
+    hList.innerHTML = `<div class="swiss-card p-5 text-sm text-slate-400 text-center">No payment history yet.</div>`;
   } else {
     [...myP].sort((a, b) => cleanMonthString(b.AppliedMonth).localeCompare(cleanMonthString(a.AppliedMonth))).forEach(p => {
       const pMonth = cleanMonthString(p.AppliedMonth);
       const safeMember = String(p.MemberName).replace(/'/g, "\\'");
-      hList.innerHTML += `<div class="bg-slate-800 rounded-lg p-3 border border-slate-700 flex justify-between items-center shadow-sm"><div><p class="font-bold text-sm text-white">${formatMonthText(pMonth)}</p><p class="text-xs text-slate-400">${p.Amount} CZK</p></div><button onclick="confirmAction('Delete this payment record?', function(){ deletePayment('${safeMember}', '${pMonth}'); })" class="text-slate-500 hover:text-red-400 p-2 transition"><i class="fa-solid fa-trash-can"></i></button></div>`;
+      hList.innerHTML += `
+        <div class="swiss-card p-3.5 flex justify-between items-center">
+          <div>
+            <p class="font-bold text-sm text-slate-900">${formatMonthText(pMonth)}</p>
+            <p class="text-xs font-semibold text-[#0F3D3E]">${Number(p.Amount).toLocaleString()} CZK</p>
+          </div>
+          <button onclick="confirmAction('Delete this payment record?', function(){ deletePayment('${safeMember}', '${pMonth}'); })" class="text-slate-400 hover:text-red-500 p-2 transition">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>`;
     });
   }
 }
@@ -169,13 +178,25 @@ function renderGiveTab() {
   list.innerHTML = "";
 
   if (appData.gives.length === 0) {
-    list.innerHTML = `<p class="text-sm text-slate-500 italic py-2 text-center">No gives yet. Be the first!</p>`;
+    list.innerHTML = `<div class="swiss-card p-5 text-sm text-slate-400 text-center">No gifts recorded yet.</div>`;
     return;
   }
 
   [...appData.gives].sort((a, b) => new Date(b.GiveDate) - new Date(a.GiveDate)).forEach(g => {
     const safeName = String(g.GiverName).replace(/'/g, "\\'");
-    list.innerHTML += `<div class="bg-slate-800 rounded-lg p-3 border border-slate-700 flex justify-between items-center"><div><p class="font-bold text-sm text-white">${g.GiverName}</p><p class="text-xs text-slate-400">${formatCustomDate(g.GiveDate)}</p></div><div class="flex items-center gap-3"><span class="font-bold text-blue-400 text-sm">+${g.Amount} CZK</span><button onclick="confirmAction('Delete this generosity gift?', function(){ deleteGive(${g.Amount}, '${safeName}'); })" class="text-slate-500 hover:text-red-400"><i class="fa-solid fa-trash-can"></i></button></div></div>`;
+    list.innerHTML += `
+      <div class="swiss-card p-3.5 flex justify-between items-center">
+        <div>
+          <p class="font-bold text-sm text-slate-900">${g.GiverName}</p>
+          <p class="text-xs text-slate-500">${formatCustomDate(g.GiveDate)}</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-bold text-emerald-700 text-sm">+${Number(g.Amount).toLocaleString()} CZK</span>
+          <button onclick="confirmAction('Delete this generosity gift?', function(){ deleteGive(${g.Amount}, '${safeName}'); })" class="text-slate-400 hover:text-red-500 p-1.5 transition">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      </div>`;
   });
 }
 
@@ -220,8 +241,8 @@ function renderReportsTab() {
 
   const elYtdPay = document.getElementById('report-ytd-pay');
   const elYtdGive = document.getElementById('report-ytd-give');
-  if (elYtdPay) elYtdPay.innerText = ytdPay + " CZK";
-  if (elYtdGive) elYtdGive.innerText = ytdGive + " CZK";
+  if (elYtdPay) elYtdPay.innerText = ytdPay.toLocaleString() + " CZK";
+  if (elYtdGive) elYtdGive.innerText = ytdGive.toLocaleString() + " CZK";
 
   // Monthly Breakdown
   const mMap = {};
@@ -233,7 +254,7 @@ function renderReportsTab() {
     mMap[m].m.push({ n: p.MemberName, a: p.Amount });
   });
 
-  const allMonths = Object.keys(mMap).sort();
+  const allMonths = Object.keys(mMap).sort().reverse();
   let maxMonthVol = 0;
   allMonths.forEach(m => { if (mMap[m].t > maxMonthVol) maxMonthVol = mMap[m].t; });
 
@@ -243,27 +264,27 @@ function renderReportsTab() {
     const displayMonths = allMonths.slice(0, reportLimitMonths);
 
     if (displayMonths.length === 0) {
-      accList.innerHTML = '<p class="text-sm text-slate-500 italic p-4 text-center">No payment data yet.</p>';
+      accList.innerHTML = '<p class="text-sm text-slate-400 p-5 text-center">No payment data yet.</p>';
     } else {
       displayMonths.forEach(m => {
         let sHTML = "";
         mMap[m].m.forEach(mem => {
-          sHTML += `<div class="flex justify-between items-center text-sm py-1.5 border-b border-slate-700/50 last:border-0"><span class="text-slate-300">${mem.n}</span><span class="text-white font-bold">${mem.a} CZK</span></div>`;
+          sHTML += `<div class="flex justify-between items-center text-sm py-1.5 border-b border-slate-200/70 last:border-0"><span class="text-slate-600">${mem.n}</span><span class="text-slate-900 font-bold">${Number(mem.a).toLocaleString()} CZK</span></div>`;
         });
         const pct = maxMonthVol > 0 ? (mMap[m].t / maxMonthVol) * 100 : 0;
         accList.innerHTML += `
-        <div class="relative border-b border-slate-700 cursor-pointer hover:bg-slate-700/50 transition overflow-hidden group" onclick="this.nextElementSibling.classList.toggle('hidden')">
-          <div class="absolute top-0 left-0 h-full bg-blue-900/30 border-r border-blue-500/30 transition-all duration-500" style="width: ${pct}%"></div>
-          <div class="p-4 flex justify-between items-center relative z-10">
-            <p class="font-bold text-white text-sm group-hover:text-blue-300 transition">${formatMonthText(m)}</p>
-            <p class="font-black text-blue-400 text-sm">${mMap[m].t} CZK <i class="fa-solid fa-chevron-down ml-2 text-xs text-slate-500 group-hover:text-blue-400 transition"></i></p>
+          <div class="relative border-b border-slate-100 cursor-pointer hover:bg-slate-50 transition overflow-hidden group" onclick="this.nextElementSibling.classList.toggle('hidden')">
+            <div class="absolute top-0 left-0 h-full bg-[#E6F0F0]/75 transition-all duration-500" style="width: ${pct}%"></div>
+            <div class="p-4 flex justify-between items-center relative z-10">
+              <p class="font-bold text-slate-900 text-sm">${formatMonthText(m)}</p>
+              <p class="font-extrabold text-[#0F3D3E] text-sm">${mMap[m].t.toLocaleString()} CZK <i class="fa-solid fa-chevron-down ml-2 text-xs text-slate-400"></i></p>
+            </div>
           </div>
-        </div>
-        <div class="hidden p-4 bg-slate-900/50 flex flex-col gap-1 border-b border-slate-700 shadow-inner">${sHTML}</div>`;
+          <div class="hidden px-4 py-3 bg-slate-50 flex flex-col gap-1 border-b border-slate-100">${sHTML}</div>`;
       });
 
       if (allMonths.length > reportLimitMonths) {
-        accList.innerHTML += `<button onclick="reportLimitMonths += 5; renderReportsTab();" class="w-full text-center py-4 text-xs text-blue-400 font-bold uppercase tracking-wider hover:bg-slate-700/50 transition">Load More</button>`;
+        accList.innerHTML += `<button onclick="reportLimitMonths += 5; renderReportsTab();" class="w-full text-center py-3.5 text-xs text-[#0F3D3E] font-bold uppercase tracking-wider hover:bg-slate-50 transition">Load More</button>`;
       }
     }
   }
@@ -278,7 +299,7 @@ function renderReportsTab() {
     gMap[m].m.push({ n: g.GiverName, a: g.Amount, d: g.GiveDate });
   });
 
-  const allGives = Object.keys(gMap).sort();
+  const allGives = Object.keys(gMap).sort().reverse();
   let maxGiveVol = 0;
   allGives.forEach(m => { if (gMap[m].t > maxGiveVol) maxGiveVol = gMap[m].t; });
 
@@ -288,27 +309,27 @@ function renderReportsTab() {
     const displayGives = allGives.slice(0, reportLimitGives);
 
     if (allGives.length === 0) {
-      gList.innerHTML = '<p class="text-sm text-slate-500 italic p-4 text-center">No giving recorded yet.</p>';
+      gList.innerHTML = '<p class="text-sm text-slate-400 p-5 text-center">No giving recorded yet.</p>';
     } else {
       displayGives.forEach(m => {
         let sHTML = "";
         gMap[m].m.sort((a, b) => new Date(b.d) - new Date(a.d)).forEach(mem => {
-          sHTML += `<div class="flex justify-between items-center text-sm py-1.5 border-b border-slate-700/50 last:border-0"><div><span class="text-slate-300 block">${mem.n}</span><span class="text-[9px] text-slate-500 uppercase">${formatCustomDate(mem.d)}</span></div><span class="text-white font-bold">${mem.a} CZK</span></div>`;
+          sHTML += `<div class="flex justify-between items-center text-sm py-1.5 border-b border-slate-200/70 last:border-0"><div><span class="text-slate-700 font-medium block">${mem.n}</span><span class="text-[10px] text-slate-400 uppercase">${formatCustomDate(mem.d)}</span></div><span class="text-slate-900 font-bold">${Number(mem.a).toLocaleString()} CZK</span></div>`;
         });
         const pct = maxGiveVol > 0 ? (gMap[m].t / maxGiveVol) * 100 : 0;
         gList.innerHTML += `
-        <div class="relative border-b border-slate-700 cursor-pointer hover:bg-slate-700/50 transition overflow-hidden group" onclick="this.nextElementSibling.classList.toggle('hidden')">
-          <div class="absolute top-0 left-0 h-full bg-green-900/20 border-r border-green-500/30 transition-all duration-500" style="width: ${pct}%"></div>
-          <div class="p-4 flex justify-between items-center relative z-10">
-            <p class="font-bold text-white text-sm group-hover:text-green-300 transition">${formatMonthText(m)}</p>
-            <p class="font-black text-green-400 text-sm">${gMap[m].t} CZK <i class="fa-solid fa-chevron-down ml-2 text-xs text-slate-500 group-hover:text-green-400 transition"></i></p>
+          <div class="relative border-b border-slate-100 cursor-pointer hover:bg-slate-50 transition overflow-hidden group" onclick="this.nextElementSibling.classList.toggle('hidden')">
+            <div class="absolute top-0 left-0 h-full bg-emerald-50 transition-all duration-500" style="width: ${pct}%"></div>
+            <div class="p-4 flex justify-between items-center relative z-10">
+              <p class="font-bold text-slate-900 text-sm">${formatMonthText(m)}</p>
+              <p class="font-extrabold text-emerald-700 text-sm">${gMap[m].t.toLocaleString()} CZK <i class="fa-solid fa-chevron-down ml-2 text-xs text-slate-400"></i></p>
+            </div>
           </div>
-        </div>
-        <div class="hidden p-4 bg-slate-900/50 flex flex-col gap-1 border-b border-slate-700 shadow-inner">${sHTML}</div>`;
+          <div class="hidden px-4 py-3 bg-slate-50 flex flex-col gap-1 border-b border-slate-100">${sHTML}</div>`;
       });
 
       if (allGives.length > reportLimitGives) {
-        gList.innerHTML += `<button onclick="reportLimitGives += 5; renderReportsTab();" class="w-full text-center py-4 text-xs text-green-400 font-bold uppercase tracking-wider hover:bg-slate-700/50 transition">Load More</button>`;
+        gList.innerHTML += `<button onclick="reportLimitGives += 5; renderReportsTab();" class="w-full text-center py-3.5 text-xs text-emerald-700 font-bold uppercase tracking-wider hover:bg-slate-50 transition">Load More</button>`;
       }
     }
   }
@@ -319,7 +340,7 @@ function renderReportsTab() {
     cList.innerHTML = "";
     const allCampaigns = appData.campaigns || [];
     if (allCampaigns.length === 0) {
-      cList.innerHTML = '<p class="text-sm text-slate-500 italic p-4 text-center">No active campaigns to report.</p>';
+      cList.innerHTML = '<p class="text-sm text-slate-400 p-5 text-center">No active campaigns to report.</p>';
     } else {
       allCampaigns.forEach(c => {
         const eventPayments = (appData.campaignPayments || []).filter(p => p.CampaignName === c.CampaignName);
@@ -327,24 +348,24 @@ function renderReportsTab() {
 
         let sHTML = "";
         if (eventPayments.length === 0) {
-          sHTML = '<p class="text-xs text-slate-500 italic py-2 text-center">No payments recorded yet.</p>';
+          sHTML = '<p class="text-xs text-slate-400 italic py-2 text-center">No payments recorded yet.</p>';
         } else {
           eventPayments.forEach(p => {
-            sHTML += `<div class="flex justify-between items-center text-sm py-1.5 border-b border-slate-700/50 last:border-0"><span class="text-slate-300">${p.PayerName}</span><span class="text-white font-bold">${p.Amount} CZK</span></div>`;
+            sHTML += `<div class="flex justify-between items-center text-sm py-1.5 border-b border-slate-200/70 last:border-0"><span class="text-slate-700">${p.PayerName}</span><span class="text-slate-900 font-bold">${Number(p.Amount).toLocaleString()} CZK</span></div>`;
           });
         }
 
         cList.innerHTML += `
-        <div class="relative border-b border-slate-700 cursor-pointer hover:bg-slate-700/50 transition group" onclick="this.nextElementSibling.classList.toggle('hidden')">
-          <div class="p-4 flex justify-between items-center relative z-10">
-            <div>
-              <p class="font-bold text-white text-sm group-hover:text-purple-300 transition">${c.CampaignName}</p>
-              <p class="text-[10px] text-slate-400 uppercase mt-0.5">Deadline: ${c.DeadlineDate}</p>
+          <div class="relative border-b border-slate-100 cursor-pointer hover:bg-slate-50 transition" onclick="this.nextElementSibling.classList.toggle('hidden')">
+            <div class="p-4 flex justify-between items-center">
+              <div>
+                <p class="font-bold text-slate-900 text-sm">${c.CampaignName}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Deadline: ${c.DeadlineDate}</p>
+              </div>
+              <p class="font-extrabold text-[#0F3D3E] text-sm">${totalCollected.toLocaleString()} CZK <i class="fa-solid fa-chevron-down ml-2 text-xs text-slate-400"></i></p>
             </div>
-            <p class="font-black text-purple-400 text-sm">${totalCollected} CZK <i class="fa-solid fa-chevron-down ml-2 text-xs text-slate-500 group-hover:text-purple-400 transition"></i></p>
           </div>
-        </div>
-        <div class="hidden p-4 bg-slate-900/50 flex flex-col gap-1 border-b border-slate-700 shadow-inner">${sHTML}</div>`;
+          <div class="hidden px-4 py-3 bg-slate-50 flex flex-col gap-1 border-b border-slate-100">${sHTML}</div>`;
       });
     }
   }
@@ -362,22 +383,39 @@ function renderBalanceTab() {
   const eList = document.getElementById('expense-history-list');
   if (eList) eList.innerHTML = "";
 
-  appData.expenses.forEach(e => {
-    sp += Number(e.Amount);
-    if (eList) {
-      const safeReason = String(e.Reason).replace(/'/g, "\\'");
-      eList.innerHTML += `<div class="bg-slate-800 rounded-lg p-3 border border-slate-700 flex justify-between items-center mb-2 shadow-sm"><div><p class="font-bold text-sm text-white">${e.Reason}</p><p class="text-xs text-slate-400">${formatCustomDate(e.ExpenseDate)}</p></div><div class="flex items-center gap-3"><span class="font-bold text-red-400 text-sm">-${e.Amount} CZK</span><button onclick="confirmAction('Delete this expense record?', function(){ deleteExpense(${e.Amount}, '${safeReason}'); })" class="text-slate-500 hover:text-red-400 p-2"><i class="fa-solid fa-trash-can"></i></button></div></div>`;
-    }
-  });
+  if ((appData.expenses || []).length === 0 && eList) {
+    eList.innerHTML = `<div class="swiss-card p-5 text-sm text-slate-400 text-center">No expenses logged yet.</div>`;
+  } else {
+    appData.expenses.forEach(e => {
+      sp += Number(e.Amount);
+      if (eList) {
+        const safeReason = String(e.Reason).replace(/'/g, "\\'");
+        eList.innerHTML += `
+          <div class="swiss-card p-3.5 flex justify-between items-center mb-2">
+            <div>
+              <p class="font-bold text-sm text-slate-900">${e.Reason}</p>
+              <p class="text-xs text-slate-500">${formatCustomDate(e.ExpenseDate)}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-bold text-red-600 text-sm">-${Number(e.Amount).toLocaleString()} CZK</span>
+              <button onclick="confirmAction('Delete this expense record?', function(){ deleteExpense(${e.Amount}, '${safeReason}'); })" class="text-slate-400 hover:text-red-500 p-1.5 transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>`;
+      }
+    });
+  }
 
   const totalIncome = coll + given + campTotal;
   const currentBal = totalIncome - sp;
 
-  const formatBal = (val, type) => {
+  const formatBal = (val, type, isDark = false) => {
     const isVis = balVisibility[type];
     const icon = isVis ? 'fa-eye-slash' : 'fa-eye';
-    const displayVal = isVis ? val + ' CZK' : '*** CZK';
-    return `${displayVal} <button onclick="toggleBal('${type}')" class="text-slate-500 hover:text-slate-300 ml-2 text-sm transition-colors"><i class="fa-solid ${icon}"></i></button>`;
+    const displayVal = isVis ? val.toLocaleString() + ' CZK' : '••• CZK';
+    const btnColor = isDark ? 'text-teal-200/80 hover:text-white' : 'text-slate-400 hover:text-slate-700';
+    return `${displayVal} <button onclick="toggleBal('${type}')" class="${btnColor} ml-1.5 text-xs transition-colors"><i class="fa-solid ${icon}"></i></button>`;
   };
 
   const elColl = document.getElementById('bal-collected');
@@ -386,11 +424,11 @@ function renderBalanceTab() {
   const elSp = document.getElementById('bal-spent');
   const elCur = document.getElementById('bal-current');
 
-  if (elColl) elColl.innerHTML = formatBal(coll, 'collected');
-  if (elGiven) elGiven.innerHTML = formatBal(given, 'given');
-  if (elInc) elInc.innerHTML = formatBal(totalIncome, 'collected');
-  if (elSp) elSp.innerHTML = formatBal(sp, 'spent');
-  if (elCur) elCur.innerHTML = formatBal(currentBal, 'current');
+  if (elColl) elColl.innerHTML = formatBal(coll, 'collected', false);
+  if (elGiven) elGiven.innerHTML = formatBal(given, 'given', false);
+  if (elInc) elInc.innerHTML = formatBal(totalIncome, 'collected', true);
+  if (elSp) elSp.innerHTML = formatBal(sp, 'spent', true);
+  if (elCur) elCur.innerHTML = formatBal(currentBal, 'current', true);
 
   const totalVolume = totalIncome + sp;
   let incomePct = 50;
@@ -439,7 +477,7 @@ function renderCampaignsTab() {
   }).sort((a, b) => new Date(a.DeadlineDate) - new Date(b.DeadlineDate));
 
   if (activeEvents.length === 0) {
-    list.innerHTML = '<p class="text-xs text-slate-500 italic text-center py-4">No active special events.</p>';
+    list.innerHTML = '<div class="swiss-card p-6 text-sm text-slate-400 text-center">No active special events.</div>';
     return;
   }
 
@@ -449,20 +487,21 @@ function renderCampaignsTab() {
     const totalCollected = eventPayments.reduce((sum, p) => sum + Number(p.Amount), 0);
 
     list.innerHTML += `
-      <div onclick="openCampaignCollection('${safeName}')" class="bg-slate-800 rounded-xl p-4 border border-slate-700 cursor-pointer hover:border-purple-500 transition shadow-md flex justify-between items-center group">
-        <div>
-          <h4 class="font-bold text-white text-md group-hover:text-purple-400 transition">${c.CampaignName}</h4>
-          <p class="text-[10px] text-slate-400 uppercase mt-1"><i class="fa-solid fa-clock mr-1"></i> Deadline: ${c.DeadlineDate}</p>
+      <div onclick="openCampaignCollection('${safeName}')" class="swiss-card p-4 cursor-pointer hover:border-[#0F3D3E]/40 transition flex justify-between items-center group">
+        <div class="min-w-0 pr-2">
+          <h4 class="font-bold text-slate-900 text-sm group-hover:text-[#0F3D3E] transition truncate">${c.CampaignName}</h4>
+          <p class="text-[11px] text-slate-500 mt-1"><i class="fa-regular fa-clock mr-1"></i> Deadline: ${c.DeadlineDate}</p>
         </div>
-        <div class="text-right flex items-center gap-3">
+        <div class="text-right flex items-center gap-3 shrink-0">
           <div>
-            <p class="text-sm font-black text-green-400">${totalCollected} CZK</p>
-            <p class="text-[10px] text-slate-500 uppercase">Collected</p>
+            <p class="text-sm font-extrabold text-emerald-700">${totalCollected.toLocaleString()} CZK</p>
+            <p class="text-[10px] text-slate-400 uppercase font-bold">Collected</p>
           </div>
-          <button onclick="event.stopPropagation(); confirmAction('Delete this entire event?', function(){ deleteCampaign('${safeName}'); })" class="text-slate-500 hover:text-red-400 p-2"><i class="fa-solid fa-trash-can"></i></button>
+          <button onclick="event.stopPropagation(); confirmAction('Delete this entire event?', function(){ deleteCampaign('${safeName}'); })" class="text-slate-400 hover:text-red-500 p-2 transition">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
         </div>
-      </div>
-    `;
+      </div>`;
   });
 }
 
@@ -481,7 +520,7 @@ async function createNewCampaign() {
 function openCampaignCollection(campaignName) {
   currentActiveCampaign = campaignName;
   showingUnpaid = false;
-  document.getElementById('btn-toggle-unpaid').innerText = "Show Unpaid Members";
+  document.getElementById('btn-toggle-unpaid').innerText = "Show Unpaid";
 
   document.getElementById('campaigns-dashboard-view').classList.add('hidden');
   document.getElementById('campaigns-collection-view').classList.remove('hidden');
@@ -524,37 +563,43 @@ function renderCampaignRoster() {
   const totalCollected = eventPayments.reduce((sum, p) => sum + Number(p.Amount), 0);
 
   document.getElementById('collection-campaign-title').innerText = currentActiveCampaign;
-  document.getElementById('collection-campaign-total').innerText = `Total Collected: ${totalCollected} CZK`;
+  document.getElementById('collection-campaign-total').innerText = `Total Collected: ${totalCollected.toLocaleString()} CZK`;
 
   if (showingUnpaid) {
     const paidNames = eventPayments.map(p => String(p.PayerName).toLowerCase().trim());
     const unpaidMembers = (appData.members || []).filter(m => !paidNames.includes(String(m.FullName).toLowerCase().trim()));
 
     if (unpaidMembers.length === 0) {
-      list.innerHTML = '<p class="text-xs text-slate-500 italic text-center py-4">Everyone has paid!</p>';
+      list.innerHTML = '<div class="swiss-card p-5 text-sm text-emerald-700 font-semibold text-center">Everyone has paid!</div>';
     } else {
       const safeCampaign = String(currentActiveCampaign).replace(/'/g, "\\'");
-      list.innerHTML = `<button onclick="sendBulkCampaignReminder('${safeCampaign}')" class="w-full mb-4 bg-red-900/40 hover:bg-red-600 border border-red-700 text-red-200 hover:text-white font-bold py-3 rounded-lg text-sm transition flex justify-center items-center gap-2 shadow-lg"><i class="fa-solid fa-paper-plane"></i> Remind All Unpaid (${unpaidMembers.length})</button>`;
+      list.innerHTML = `<button onclick="sendBulkCampaignReminder('${safeCampaign}')" class="w-full mb-3 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm transition flex justify-center items-center gap-2 shadow-xs"><i class="fa-solid fa-paper-plane"></i> Remind All Unpaid (${unpaidMembers.length})</button>`;
 
       unpaidMembers.forEach(m => {
-        list.innerHTML += `<div class="bg-slate-800/50 rounded-lg p-3 mb-2 border border-red-900/30 flex justify-between items-center"><span class="text-sm text-slate-300">${m.FullName}</span><span class="text-[10px] text-red-400 font-bold uppercase bg-red-900/20 px-2 py-1 rounded">Unpaid</span></div>`;
+        list.innerHTML += `
+          <div class="swiss-card p-3.5 mb-2 flex justify-between items-center">
+            <span class="text-sm font-semibold text-slate-800">${m.FullName}</span>
+            <span class="text-[10px] text-red-700 font-bold uppercase bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">Unpaid</span>
+          </div>`;
       });
     }
   } else {
     if (eventPayments.length === 0) {
-      list.innerHTML = '<p class="text-xs text-slate-500 italic text-center py-4">No payments recorded yet.</p>';
+      list.innerHTML = '<div class="swiss-card p-5 text-sm text-slate-400 text-center">No payments recorded yet.</div>';
     } else {
       eventPayments.forEach(p => {
         const safeCamp = String(p.CampaignName).replace(/'/g, "\\'");
         const safePayer = String(p.PayerName).replace(/'/g, "\\'");
         list.innerHTML += `
-        <div class="bg-slate-800 rounded-lg p-3 border border-slate-700 flex justify-between items-center shadow-sm">
-          <div><p class="text-sm text-white font-bold">${p.PayerName}</p></div>
-          <div class="flex items-center gap-4">
-            <span class="text-sm font-black text-green-400">${p.Amount} CZK</span>
-            <button onclick="confirmAction('Delete this event payment?', function(){ deleteCampaignPayment('${safeCamp}', '${safePayer}', ${p.Amount}); })" class="text-slate-500 hover:text-red-400 transition"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-        </div>`;
+          <div class="swiss-card p-3.5 flex justify-between items-center">
+            <p class="text-sm text-slate-900 font-bold">${p.PayerName}</p>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-extrabold text-emerald-700">${Number(p.Amount).toLocaleString()} CZK</span>
+              <button onclick="confirmAction('Delete this event payment?', function(){ deleteCampaignPayment('${safeCamp}', '${safePayer}', ${p.Amount}); })" class="text-slate-400 hover:text-red-500 p-1.5 transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>`;
       });
     }
   }
@@ -562,7 +607,7 @@ function renderCampaignRoster() {
 
 function toggleUnpaidMembers() {
   showingUnpaid = !showingUnpaid;
-  document.getElementById('btn-toggle-unpaid').innerText = showingUnpaid ? "Show Received Payments" : "Show Unpaid Members";
+  document.getElementById('btn-toggle-unpaid').innerText = showingUnpaid ? "Show Paid" : "Show Unpaid";
   renderCampaignRoster();
 }
 
@@ -592,7 +637,7 @@ function filterCampaignPayer() {
     dropdown.classList.remove('hidden');
     matches.forEach(m => {
       const safeName = String(m.FullName).replace(/'/g, "\\'");
-      dropdown.innerHTML += `<div onclick="selectCampaignPayer('${safeName}')" class="px-3 py-2 text-sm text-white hover:bg-purple-600 cursor-pointer border-b border-slate-600 last:border-0">${m.FullName}</div>`;
+      dropdown.innerHTML += `<div onclick="selectCampaignPayer('${safeName}')" class="px-3.5 py-2.5 text-sm text-slate-800 hover:bg-[#E6F0F0] cursor-pointer border-b border-slate-100 last:border-0">${m.FullName}</div>`;
     });
   } else {
     dropdown.classList.add('hidden');
