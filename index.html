@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Ethiopian Fellowship in Czech Republic</title>
+  <title>Ethiopian Fellowship in CR</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#FFFFFF">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="css/styles.css">
@@ -18,474 +20,178 @@
 </head>
 <body>
 
-  <!-- FIREBASE LOGIN SCREEN -->
-  <div id="firebase-login-screen" class="fixed inset-0 bg-slate-900 z-[100] flex flex-col items-center justify-center px-6">
-    <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 shadow-2xl w-full max-w-sm text-center">
-      <div class="bg-blue-900/40 p-4 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6">
-        <i class="fa-solid fa-users text-4xl text-blue-500"></i>
+  <!-- SOFT SWISS LOGIN SCREEN -->
+  <div id="firebase-login-screen" class="fixed inset-0 bg-[#F4F5F7] z-[100] flex flex-col items-center justify-center px-5">
+    <div class="bg-white p-7 rounded-[24px] border border-slate-200 shadow-xl w-full max-w-sm">
+      <div class="w-14 h-14 rounded-2xl bg-[#0F3D3E] text-white flex items-center justify-center mx-auto mb-5 shadow-md">
+        <i class="fa-solid fa-church text-2xl"></i>
       </div>
-      <h2 class="text-xl font-bold text-white mb-2">Fellowship Login</h2>
-      <p class="text-sm text-slate-400 mb-6">Sign in or create an account.</p>
+      <div class="text-center mb-6">
+        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Ethiopian Fellowship</h2>
+        <p class="text-xs text-slate-500 mt-1">Czech Republic Community Portal</p>
+      </div>
 
-      <input type="email" id="auth-email" placeholder="Email Address" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 mb-3">
+      <input type="email" id="auth-email" placeholder="Email Address" class="swiss-input w-full px-4 py-3 text-sm mb-3">
 
       <div class="relative mb-2">
-        <input type="password" id="auth-password" placeholder="Password (min 6 characters)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 pr-10">
-        <button onclick="togglePassword('auth-password', 'eye-icon')" class="absolute right-4 top-3.5 text-slate-400 hover:text-white transition">
+        <input type="password" id="auth-password" placeholder="Password (min 6 characters)" class="swiss-input w-full px-4 py-3 text-sm pr-10">
+        <button onclick="togglePassword('auth-password', 'eye-icon')" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 transition">
           <i id="eye-icon" class="fa-solid fa-eye"></i>
         </button>
       </div>
 
-      <p id="auth-error" class="text-red-400 text-xs mb-4 hidden font-bold"></p>
+      <p id="auth-error" class="text-red-600 text-xs mb-3 hidden font-semibold"></p>
 
-      <div class="flex gap-3 mb-6 mt-4">
-        <button onclick="loginWithEmail()" class="w-1/2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition text-sm shadow">Log In</button>
-        <button onclick="document.getElementById('signup-modal').classList.remove('hidden')" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-xl transition text-sm shadow border border-slate-600">Sign Up</button>
+      <div class="flex gap-2.5 mb-5 mt-4">
+        <button onclick="loginWithEmail()" class="w-1/2 swiss-btn-primary font-bold py-3 rounded-xl text-sm shadow-xs">Log In</button>
+        <button onclick="document.getElementById('signup-modal').classList.remove('hidden')" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 rounded-xl transition text-sm border border-slate-200">Sign Up</button>
       </div>
 
-      <div class="flex items-center gap-3 mb-6">
-        <div class="flex-grow border-t border-slate-700"></div>
-        <span class="text-xs text-slate-500 font-bold uppercase">Or</span>
-        <div class="flex-grow border-t border-slate-700"></div>
+      <div class="flex items-center gap-3 mb-5">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Or</span>
+        <div class="flex-grow border-t border-slate-200"></div>
       </div>
 
-      <button onclick="signInWithGoogle()" class="w-full bg-white text-slate-800 hover:bg-slate-200 font-bold py-3 rounded-xl transition text-sm shadow flex items-center justify-center gap-3">
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5" alt="Google">
-        Sign in with Google
+      <button onclick="signInWithGoogle()" class="w-full bg-white text-slate-800 hover:bg-slate-50 font-bold py-3 rounded-xl transition text-sm border border-slate-300 shadow-xs flex items-center justify-center gap-2.5">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google">
+        Continue with Google
       </button>
 
-      <button onclick="loginAsGuest()" class="w-full mt-3 bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold py-3 rounded-xl transition text-sm shadow border border-slate-600 flex items-center justify-center gap-2">
-        <i class="fa-solid fa-user-secret"></i> Continue as Guest
+      <button onclick="loginAsGuest()" class="w-full mt-2.5 bg-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-semibold py-2.5 rounded-xl transition text-xs flex items-center justify-center gap-2">
+        <i class="fa-regular fa-user"></i> Continue as Guest
       </button>
     </div>
   </div>
 
-  <!-- MAIN APP CONTAINER -->
+  <!-- MAIN APP SHELL -->
   <div id="app-container">
-    <!-- TOP BAR -->
-    <div class="bg-slate-900 p-4 border-b border-slate-700 flex justify-between items-center z-10">
-      <div class="flex items-center gap-3">
-        <button id="btn-home" onclick="goHome()" class="hidden text-slate-400 hover:text-white transition bg-slate-800 p-2 rounded-lg border border-slate-700">
-          <i class="fa-solid fa-chevron-left"></i>
+
+    <!-- SOFT SWISS TOP BAR -->
+    <header class="bg-white/95 backdrop-blur-md px-4 py-3 border-b border-slate-200/80 flex justify-between items-center z-30 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btn-home" onclick="goHome()" class="hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shrink-0">
+          <i class="fa-solid fa-chevron-left text-xs"></i>
         </button>
-        <div>
-          <h1 class="font-bold text-[16px] leading-tight text-white">Ethiopian Fellowship in CR</h1>
-          <p id="sync-status" class="text-xs text-yellow-400 mt-1"><i class="fa-solid fa-spinner fa-spin"></i> Booting up...</p>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="header-title" class="font-extrabold text-[17px] leading-tight text-slate-900 tracking-tight truncate">Fellowship</h1>
+            <span id="sync-status-dot" class="status-dot loading" title="Connecting..."></span>
+          </div>
+          <p id="sync-status" class="text-[10px] font-semibold text-slate-400 leading-none mt-0.5">Syncing...</p>
         </div>
       </div>
 
-      <div id="nav-user-controls" class="hidden items-center gap-3">
-        <button onclick="updateMyProfileModal(); document.getElementById('my-profile-modal').classList.remove('hidden')" class="hover:scale-105 transition transform rounded-full shadow-lg border-2 border-slate-600 focus:outline-none focus:border-blue-400">
-          <img id="nav-profile-pic" src="" class="w-9 h-9 rounded-full object-cover bg-slate-800" alt="Profile">
+      <div id="nav-user-controls" class="hidden items-center gap-2 shrink-0">
+        <button onclick="openMyProfile()" class="w-9 h-9 rounded-full overflow-hidden border border-slate-200 hover:border-[#0F3D3E] transition shrink-0">
+          <img id="nav-profile-pic" src="" class="w-full h-full object-cover bg-slate-100" alt="Profile">
+        </button>
+        <button onclick="toggleCommandMenu()" class="bg-[#0F3D3E] hover:bg-[#0A2A2B] text-white text-xs font-bold px-3.5 py-2 rounded-full flex items-center gap-1.5 shadow-xs transition">
+          <span>Menu</span>
+          <i id="menu-chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
         </button>
       </div>
+    </header>
+
+    <!-- TOP DROP-DOWN COMMAND MENU SHEET -->
+    <div id="command-menu-backdrop" onclick="closeCommandMenu()" class="hidden absolute inset-0 bg-slate-900/35 backdrop-blur-[2px] z-30"></div>
+    <div id="command-menu-sheet" class="absolute top-[64px] left-3 right-3 bg-white rounded-[24px] border border-slate-200 shadow-2xl p-4 z-40 max-h-[82vh] overflow-y-auto">
+      <div onclick="openMyProfile()" class="flex items-center gap-3 pb-3.5 mb-3.5 border-b border-slate-100 cursor-pointer hover:opacity-80 transition">
+        <img id="menu-user-avatar" src="" class="w-11 h-11 rounded-full object-cover border border-slate-200 bg-slate-100" alt="Avatar">
+        <div class="min-w-0 flex-1">
+          <p id="menu-user-name" class="text-sm font-extrabold text-slate-900 truncate">Member</p>
+          <span id="menu-user-role-badge" class="inline-block text-[10px] font-bold uppercase tracking-wider text-[#0F3D3E] bg-[#E6F0F0] px-2 py-0.5 rounded-full mt-0.5">Member</span>
+        </div>
+        <span class="text-[11px] font-semibold text-slate-400">Profile <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></span>
+      </div>
+      <div id="menu-dynamic-items"></div>
     </div>
 
+    <!-- SCROLLABLE MAIN CANVAS -->
     <div class="scrollable-content flex flex-col h-full">
 
-      <!-- DASHBOARD: NORMAL MEMBER / GUEST -->
-      <div id="dashboard-normal" class="tab-content p-4 hidden">
-        <div class="flex justify-end mb-3">
-          <button onclick="openAppSection('about')" class="text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 transition border border-blue-500">
-            <i class="fa-solid fa-circle-info"></i> About
-          </button>
-        </div>
-
-        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-lg text-center mb-6">
-          <h2 class="text-xl font-bold text-white mb-2">Welcome, <span id="normal-welcome-name">Member</span>!</h2>
-          <p class="text-sm text-slate-400">We are blessed to have you in our fellowship.</p>
-        </div>
-
+      <!-- UNIFIED CLEAN HOME PAGE -->
+      <div id="dashboard-home" class="tab-content active">
         <div class="upcoming-events-widget"></div>
-        <div class="dynamic-public-gallery mb-6 hidden"></div>
+        <div class="dynamic-public-gallery mb-4 hidden"></div>
+      </div>
 
-        <div class="gallery-manager-widget bg-slate-800 p-5 rounded-2xl mb-6 border border-slate-700 shadow-xl hidden">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-md font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-images text-blue-400"></i> Gallery Manager
-            </h3>
-          </div>
-          <div class="flex flex-col gap-3 mb-4">
-            <input type="file" multiple accept="image/png, image/jpeg" class="gallery-upload-input block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-900 file:text-blue-300 hover:file:bg-blue-800"/>
-            <input type="text" placeholder="Event Name or Caption (e.g., Sunday Worship)" class="gallery-caption-input w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-white focus:border-blue-500 focus:outline-none">
-            <button onclick="uploadToGallery(this)" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg text-sm w-full transition shadow-lg flex justify-center items-center gap-2">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Post Photos to App
+      <!-- MEDIA & PHOTOS WORKSPACE (FROM MENU) -->
+      <div id="tab-gallery-manage" class="tab-content">
+        <div class="gallery-manager-widget swiss-card p-5 mb-5">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up text-[#0F3D3E]"></i> Upload Highlight Photos
+          </h3>
+          <div class="flex flex-col gap-3">
+            <input type="file" multiple accept="image/png, image/jpeg" class="gallery-upload-input block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#E6F0F0] file:text-[#0F3D3E] hover:file:bg-[#d5e7e7]"/>
+            <input type="text" placeholder="Event caption (e.g., Friday Worship)" class="gallery-caption-input swiss-input w-full px-3.5 py-2.5 text-sm">
+            <button onclick="uploadToGallery(this)" class="swiss-btn-primary font-bold py-3 rounded-xl text-sm w-full flex justify-center items-center gap-2 shadow-xs">
+              <i class="fa-solid fa-images"></i> Post to Gallery
             </button>
           </div>
         </div>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2.5 px-1">Published Photos</p>
+        <div id="gallery-manage-grid" class="grid grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- DASHBOARD: COORDINATOR -->
-      <div id="dashboard-coordinator" class="tab-content p-4 hidden">
-        <div class="flex justify-end mb-3">
-          <button onclick="openAppSection('about')" class="text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 transition border border-blue-500">
-            <i class="fa-solid fa-circle-info"></i> About
-          </button>
-        </div>
-
-        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-lg text-center mb-6">
-          <h2 class="text-xl font-bold text-white mb-2">Welcome, <span id="coord-welcome-name">Leader</span>!</h2>
-          <p class="text-sm text-slate-400">Manage your teams below.</p>
-        </div>
-
-        <div class="upcoming-events-widget"></div>
-        <div class="dynamic-public-gallery mb-6 hidden"></div>
-
-        <div class="gallery-manager-widget bg-slate-800 p-5 rounded-2xl mb-6 border border-slate-700 shadow-xl hidden">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-md font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-images text-blue-400"></i> Gallery Manager
-            </h3>
-          </div>
-          <div class="flex flex-col gap-3 mb-4">
-            <input type="file" multiple accept="image/png, image/jpeg" class="gallery-upload-input block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-900 file:text-blue-300 hover:file:bg-blue-800"/>
-            <input type="text" placeholder="Event Name or Caption (e.g., Sunday Worship)" class="gallery-caption-input w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-white focus:border-blue-500 focus:outline-none">
-            <button onclick="uploadToGallery(this)" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg text-sm w-full transition shadow-lg flex justify-center items-center gap-2">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Post Photos to App
-            </button>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 mb-3 ml-2 mt-4">
-          <i class="fa-solid fa-layer-group text-slate-500 text-sm"></i>
-          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">My Groups</h3>
-        </div>
-        <div id="coord-teams-list" class="space-y-3"></div>
-      </div>
-
-      <!-- COORDINATOR TEAM MANAGEMENT TAB -->
-      <div id="tab-coord-manage" class="tab-content p-4 hidden">
-        <div class="flex items-center gap-3 mb-6">
-          <button onclick="goHome()" class="text-slate-400 hover:text-white transition bg-slate-800 p-2 rounded-lg border border-slate-700">
-            <i class="fa-solid fa-chevron-left"></i>
-          </button>
+      <!-- COORDINATOR TEAM ROSTER -->
+      <div id="tab-coord-manage" class="tab-content">
+        <div class="swiss-card p-4 mb-5 flex justify-between items-center">
           <div>
-            <h2 id="coord-manage-title" class="text-xl font-bold text-white leading-tight">Team Name</h2>
-            <p id="coord-manage-type" class="text-xs text-teal-400">Group Type</p>
+            <h2 id="coord-manage-title" class="text-lg font-extrabold text-slate-900 leading-tight">Team Name</h2>
+            <p id="coord-manage-type" class="text-[11px] font-bold text-[#0F3D3E] uppercase tracking-wider mt-0.5">Team</p>
+            <p class="text-xs text-slate-500 mt-1"><span id="coord-manage-count" class="font-bold text-slate-800">0</span> members</p>
           </div>
-        </div>
-
-        <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 mb-6 flex justify-between items-center shadow-lg">
-          <div>
-            <p class="text-[10px] uppercase font-bold text-slate-500">Total Members</p>
-            <p id="coord-manage-count" class="text-lg font-bold text-white">0</p>
-          </div>
-          <button onclick="openCoordinatorEmail()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-4 rounded-lg text-sm transition shadow flex items-center gap-2">
+          <button onclick="openCoordinatorEmail()" class="swiss-btn-primary font-bold py-2.5 px-4 rounded-xl text-xs shadow-xs flex items-center gap-2">
             <i class="fa-solid fa-paper-plane"></i> Email Team
           </button>
         </div>
-
-        <div class="flex items-center gap-2 mb-3 ml-1">
-          <i class="fa-solid fa-address-book text-slate-500 text-sm"></i>
-          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Team Roster</h3>
-        </div>
-        <div id="coord-manage-roster" class="space-y-3"></div>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2.5 px-1">Roster</p>
+        <div id="coord-manage-roster" class="space-y-2.5"></div>
       </div>
 
-      <!-- DASHBOARD: FINANCE PERSON -->
-      <div id="dashboard-finance" class="tab-content p-4 hidden">
-        <div class="flex justify-end mb-3">
-          <button onclick="openAppSection('about')" class="text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 transition border border-blue-500">
-            <i class="fa-solid fa-circle-info"></i> About
-          </button>
-        </div>
-
-        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-lg text-center mb-6">
-          <h2 class="text-xl font-bold text-white mb-2">Welcome, <span id="finance-welcome-name">Treasurer</span>!</h2>
-          <p class="text-sm text-slate-400">Finance & Directory Administration</p>
-        </div>
-
-        <div class="upcoming-events-widget"></div>
-        <div class="dynamic-public-gallery mb-6 hidden"></div>
-
-        <div class="gallery-manager-widget bg-slate-800 p-5 rounded-2xl mb-6 border border-slate-700 shadow-xl hidden">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-md font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-images text-blue-400"></i> Gallery Manager
-            </h3>
-          </div>
-          <div class="flex flex-col gap-3 mb-4">
-            <input type="file" multiple accept="image/png, image/jpeg" class="gallery-upload-input block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-900 file:text-blue-300 hover:file:bg-blue-800"/>
-            <input type="text" placeholder="Event Name or Caption (e.g., Sunday Worship)" class="gallery-caption-input w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-white focus:border-blue-500 focus:outline-none">
-            <button onclick="uploadToGallery(this)" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg text-sm w-full transition shadow-lg flex justify-center items-center gap-2">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Post Photos to App
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-4 mt-2">
-          <button onclick="openAppSection('members')" class="w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-4 hover:bg-slate-700 transition text-left">
-            <div class="bg-blue-900/50 p-4 rounded-full text-blue-400 text-2xl w-14 h-14 flex items-center justify-center"><i class="fa-solid fa-address-book"></i></div>
-            <div><h2 class="text-lg font-bold text-white">Members Directory</h2></div>
-          </button>
-          <button onclick="openAppSection('finance')" class="w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-4 hover:bg-slate-700 transition text-left">
-            <div class="bg-green-900/50 p-4 rounded-full text-green-400 text-2xl w-14 h-14 flex items-center justify-center"><i class="fa-solid fa-vault"></i></div>
-            <div><h2 class="text-lg font-bold text-white">Financial Hub</h2></div>
-          </button>
-        </div>
-
-        <div id="finance-coordinator-section" class="hidden mt-8">
-          <div class="flex items-center gap-2 mb-3 ml-2">
-            <i class="fa-solid fa-layer-group text-slate-500 text-sm"></i>
-            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">My Groups</h3>
-          </div>
-          <div id="finance-teams-list" class="space-y-3"></div>
-        </div>
-      </div>
-
-      <!-- DASHBOARD: MASTER ADMIN -->
-      <div id="dashboard-master" class="tab-content p-4 hidden">
-        <div class="flex justify-end mb-3">
-          <button onclick="openAppSection('about')" class="text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 transition border border-blue-500">
-            <i class="fa-solid fa-circle-info"></i> About
-          </button>
-        </div>
-
-        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-lg text-center mb-6">
-          <h2 class="text-xl font-bold text-white mb-2">Welcome, <span id="admin-welcome-name">Admin</span>!</h2>
-          <p class="text-sm text-slate-400">System Administrator</p>
-        </div>
-
-        <div class="upcoming-events-widget"></div>
-        <div class="dynamic-public-gallery mb-6 hidden"></div>
-
-        <div class="gallery-manager-widget bg-slate-800 p-5 rounded-2xl mb-6 border border-slate-700 shadow-xl hidden">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-md font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-images text-blue-400"></i> Gallery Manager
-            </h3>
-          </div>
-          <div class="flex flex-col gap-3 mb-4">
-            <input type="file" multiple accept="image/png, image/jpeg" class="gallery-upload-input block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-900 file:text-blue-300 hover:file:bg-blue-800"/>
-            <input type="text" placeholder="Event Name or Caption (e.g., Sunday Worship)" class="gallery-caption-input w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-white focus:border-blue-500 focus:outline-none">
-            <button onclick="uploadToGallery(this)" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg text-sm w-full transition shadow-lg flex justify-center items-center gap-2">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Post Photos to App
-            </button>
-          </div>
-        </div>
-
-        <button onclick="openAppSection('admin-portal')" class="w-full bg-gradient-to-r from-blue-700 to-blue-900 p-6 rounded-2xl border border-blue-600 shadow-xl flex items-center gap-4 hover:scale-[1.02] transition-transform text-left mb-6">
-          <div class="bg-white/20 p-4 rounded-full text-white text-2xl w-14 h-14 flex items-center justify-center"><i class="fa-solid fa-unlock-keyhole"></i></div>
-          <div>
-            <h2 class="text-lg font-bold text-white">Admin Portal</h2>
-            <p class="text-xs text-blue-200">Access all church systems</p>
-          </div>
-        </button>
-
-        <div id="admin-coordinator-section" class="hidden mt-2">
-          <div class="flex items-center gap-2 mb-3 ml-2">
-            <i class="fa-solid fa-layer-group text-slate-500 text-sm"></i>
-            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">My Groups</h3>
-          </div>
-          <div id="admin-teams-list" class="space-y-3"></div>
-        </div>
-      </div>
-
-      <!-- ADMIN PORTAL ROOM -->
-      <div id="tab-admin-portal" class="tab-content p-4 hidden">
-        <div class="mb-6 ml-1">
-          <h2 class="text-xl font-bold text-white leading-tight">Admin Portal</h2>
-          <p class="text-xs text-blue-400">Master Control Room</p>
-        </div>
-        <div class="space-y-4">
-          <button onclick="openAppSection('members')" class="w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-4 hover:bg-slate-700 transition text-left">
-            <div class="bg-blue-900/50 p-4 rounded-full text-blue-400 text-2xl w-14 h-14 flex items-center justify-center"><i class="fa-solid fa-address-book"></i></div>
-            <div><h2 class="text-lg font-bold text-white">Members Directory</h2></div>
-          </button>
-          <button onclick="openAppSection('finance')" class="w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-4 hover:bg-slate-700 transition text-left">
-            <div class="bg-green-900/50 p-4 rounded-full text-green-400 text-2xl w-14 h-14 flex items-center justify-center"><i class="fa-solid fa-vault"></i></div>
-            <div><h2 class="text-lg font-bold text-white">Financial Hub</h2></div>
-          </button>
-          <button onclick="openAppSection('groups')" class="w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-4 hover:bg-slate-700 transition text-left">
-            <div class="bg-teal-900/50 p-4 rounded-full text-teal-400 text-2xl w-14 h-14 flex items-center justify-center"><i class="fa-solid fa-users-rays"></i></div>
-            <div><h2 class="text-lg font-bold text-white">Small Groups</h2></div>
-          </button>
-          <button onclick="openAppSection('ministries')" class="w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-4 hover:bg-slate-700 transition text-left">
-            <div class="bg-indigo-900/40 p-4 rounded-full text-indigo-400 text-2xl w-14 h-14 flex items-center justify-center"><i class="fa-solid fa-church"></i></div>
-            <div><h2 class="text-lg font-bold text-white">Ministry Group</h2></div>
-          </button>
-          <button onclick="openAppSection('programs')" class="w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-4 hover:bg-slate-700 transition text-left">
-            <div class="bg-purple-900/40 p-4 rounded-full text-purple-400 text-2xl w-14 h-14 flex items-center justify-center"><i class="fa-solid fa-calendar-days"></i></div>
-            <div><h2 class="text-lg font-bold text-white">Program Manager</h2></div>
-          </button>
-          <button onclick="openAppSection('announcements')" class="w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-4 hover:bg-slate-700 transition text-left">
-            <div class="bg-yellow-900/40 p-4 rounded-full text-yellow-400 text-2xl w-14 h-14 flex items-center justify-center"><i class="fa-solid fa-bullhorn"></i></div>
-            <div><h2 class="text-lg font-bold text-white">Announcements</h2></div>
-          </button>
-        </div>
-      </div>
-
-      <!-- SMALL GROUPS TAB -->
+      <!-- SMALL GROUPS -->
       <div id="tab-groups" class="tab-content">
-        <div class="bg-slate-800 rounded-xl p-4 mb-5 border border-slate-700">
-          <h2 class="text-sm font-bold text-slate-300 mb-3">Create New Small Group</h2>
+        <div class="swiss-card p-4 mb-5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Create Small Group</h2>
           <div class="flex gap-2">
-            <input type="text" id="new-group-name" placeholder="e.g. North Prague Group" class="flex-grow bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
-            <button onclick="confirmAction('Create this new small group?', createNewGroup)" class="bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 px-4 rounded-lg text-sm transition">Create</button>
+            <input type="text" id="new-group-name" placeholder="e.g. North Prague Group" class="swiss-input flex-grow px-3.5 py-2.5 text-sm">
+            <button onclick="confirmAction('Create this new small group?', createNewGroup)" class="swiss-btn-primary font-bold py-2.5 px-4 rounded-xl text-sm">Create</button>
           </div>
         </div>
-        <h3 class="text-sm font-bold text-slate-300 mb-3 ml-1">Existing Groups</h3>
-        <div id="groups-list-ui" class="space-y-3"></div>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2.5 px-1">Existing Groups</p>
+        <div id="groups-list-ui" class="space-y-2.5"></div>
       </div>
 
-      <!-- SMALL GROUP DETAILS MODAL -->
-      <div id="group-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center px-4">
-        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
-          <h2 id="modal-group-name" class="text-xl font-bold text-white mb-6 border-b border-slate-700 pb-3">Group Name</h2>
-          <label class="block text-xs font-bold text-teal-400 mb-2">Add Person</label>
-          <div class="flex gap-2 mb-4">
-            <div class="relative w-3/5">
-              <input type="text" id="group-add-name" onkeyup="filterNames('group')" onfocus="filterNames('group')" autocomplete="off" placeholder="Name..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-teal-500">
-              <div id="group-name-dropdown" class="absolute z-50 w-full bg-slate-700 border border-slate-500 rounded-lg mt-1 hidden max-h-40 overflow-y-auto shadow-2xl"></div>
-            </div>
-            <select id="group-add-role" class="w-2/5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-3 text-sm text-white focus:outline-none focus:border-teal-500">
-              <option value="Member">Member</option>
-              <option value="Coordinator">Coordinator</option>
-            </select>
-          </div>
-          <button onclick="confirmAction('Add this person to the small group roster?', function(){ addPersonToTeam('group'); })" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg text-sm transition mb-6 shadow border border-slate-600">
-            <i class="fa-solid fa-plus mr-2"></i>Add to Roster
-          </button>
-          <h3 class="text-xs font-bold text-slate-400 mb-2">Group Roster (<span id="group-mem-count">0</span>)</h3>
-          <div id="group-members-list-ui" class="space-y-2 mb-6 min-h-[50px] bg-slate-900/50 p-2 rounded-lg border border-slate-700/50"></div>
-          <div class="flex gap-3 mt-4">
-            <button onclick="closeModal('group')" class="w-1/3 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg text-sm transition">Cancel</button>
-            <button onclick="confirmAction('Delete this entire group?', deleteGroup)" class="w-1/3 bg-red-900/60 hover:bg-red-600 text-red-400 hover:text-white border border-red-800 font-bold py-3 rounded-lg text-sm transition"><i class="fa-solid fa-trash"></i></button>
-            <button onclick="confirmAction('Save these group details?', saveGroupDetails)" class="w-1/3 bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-lg text-sm transition">Save</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- MINISTRIES TAB -->
+      <!-- MINISTRIES -->
       <div id="tab-ministries" class="tab-content">
-        <div class="bg-slate-800 rounded-xl p-4 mb-5 border border-slate-700">
-          <h2 class="text-sm font-bold text-slate-300 mb-3">Create New Ministry</h2>
+        <div class="swiss-card p-4 mb-5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Create Ministry</h2>
           <div class="flex gap-2">
-            <input type="text" id="new-ministry-name" placeholder="Ministry Name" class="flex-grow bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-            <button onclick="confirmAction('Create this new ministry?', createNewMinistry)" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-4 rounded-lg text-sm transition">Create</button>
+            <input type="text" id="new-ministry-name" placeholder="Ministry Name" class="swiss-input flex-grow px-3.5 py-2.5 text-sm">
+            <button onclick="confirmAction('Create this new ministry?', createNewMinistry)" class="swiss-btn-primary font-bold py-2.5 px-4 rounded-xl text-sm">Create</button>
           </div>
         </div>
-        <h3 class="text-sm font-bold text-slate-300 mb-3 ml-1">Ministry Teams</h3>
-        <div id="ministries-list-ui" class="space-y-3"></div>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2.5 px-1">Ministry Teams</p>
+        <div id="ministries-list-ui" class="space-y-2.5"></div>
       </div>
 
-      <!-- MINISTRY DETAILS MODAL -->
-      <div id="ministry-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center px-4">
-        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
-          <h2 id="modal-ministry-name" class="text-xl font-bold text-white mb-6 border-b border-slate-700 pb-3">Ministry Name</h2>
-          <label class="block text-xs font-bold text-indigo-400 mb-2">Add Person</label>
-          <div class="flex gap-2 mb-4">
-            <div class="relative w-3/5">
-              <input type="text" id="ministry-add-name" onkeyup="filterNames('ministry')" onfocus="filterNames('ministry')" autocomplete="off" placeholder="Name..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-indigo-500">
-              <div id="ministry-name-dropdown" class="absolute z-50 w-full bg-slate-700 border border-slate-500 rounded-lg mt-1 hidden max-h-40 overflow-y-auto shadow-2xl"></div>
-            </div>
-            <select id="ministry-add-role" class="w-2/5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-3 text-sm text-white focus:outline-none focus:border-indigo-500">
-              <option value="Member">Member</option>
-              <option value="Coordinator">Leader</option>
-            </select>
-          </div>
-          <button onclick="confirmAction('Add this person to the ministry roster?', function(){ addPersonToTeam('ministry'); })" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg text-sm transition mb-6 shadow border border-slate-600">
-            <i class="fa-solid fa-plus mr-2"></i>Add to Roster
-          </button>
-          <h3 class="text-xs font-bold text-slate-400 mb-2">Ministry Roster (<span id="ministry-mem-count">0</span>)</h3>
-          <div id="ministry-members-list-ui" class="space-y-2 mb-6 min-h-[50px] bg-slate-900/50 p-2 rounded-lg border border-slate-700/50"></div>
-          <div class="flex gap-3 mt-4">
-            <button id="btn-cancel-ministry" onclick="closeModal('ministry')" class="w-1/3 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg text-sm transition">Cancel</button>
-            <button id="btn-delete-ministry" onclick="confirmAction('Delete this entire ministry group?', deleteMinistry)" class="w-1/3 bg-red-900/60 hover:bg-red-600 text-red-400 hover:text-white border border-red-800 font-bold py-3 rounded-lg text-sm transition"><i class="fa-solid fa-trash"></i></button>
-            <button id="btn-save-ministry" onclick="confirmAction('Save these ministry details?', saveMinistryDetails)" class="w-1/3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-lg text-sm transition">Save</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- PROGRAMS TAB -->
+      <!-- SCHEDULE / PROGRAMS -->
       <div id="tab-programs" class="tab-content">
         <div class="flex justify-between items-center mb-4">
-          <h2 class="text-sm font-bold text-slate-300">Upcoming Programs</h2>
-          <button onclick="openProgramModal()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-4 rounded-lg text-sm transition shadow-lg">
-            <i class="fa-solid fa-plus mr-2"></i>New Event
+          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-1">Upcoming Schedule</p>
+          <button onclick="openProgramModal()" class="swiss-btn-primary font-bold py-2 px-4 rounded-xl text-xs shadow-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> New Event
           </button>
         </div>
         <div id="programs-list-ui" class="space-y-3"></div>
       </div>
 
-      <!-- PROGRAM DETAILS MODAL -->
-      <div id="program-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center px-4">
-        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 w-full max-w-md shadow-2xl max-h-[90vh] overflow-y-auto relative">
-          <h2 id="modal-program-title" class="text-xl font-bold text-white mb-4 border-b border-slate-700 pb-3">Schedule Program</h2>
-          <input type="hidden" id="prog-event-id">
-          <div class="grid grid-cols-2 gap-3 mb-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-400 mb-1">Event Type</label>
-              <select id="prog-type" onchange="changeProgramType()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
-                <option value="Friday Fellowship">Friday Fellowship</option>
-                <option value="Monday Online Prayer">Monday Online Prayer</option>
-                <option value="Saturday Monthly Program">Saturday Monthly Program</option>
-                <option value="Special Event">Special Event</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-400 mb-1">Location</label>
-              <select id="prog-location" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
-                <option value="Prague">Prague</option>
-                <option value="Brno">Brno</option>
-                <option value="Online">Online</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 gap-3 mb-4">
-            <div class="col-span-1">
-              <label class="block text-xs font-bold text-slate-400 mb-1">Date</label>
-              <input type="date" id="prog-date" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
-            </div>
-            <div class="col-span-1">
-              <label class="block text-xs font-bold text-slate-400 mb-1">Start</label>
-              <input type="time" id="prog-start" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
-            </div>
-            <div class="col-span-1">
-              <label class="block text-xs font-bold text-slate-400 mb-1">End</label>
-              <input type="time" id="prog-end" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
-            </div>
-          </div>
-
-          <h3 class="text-xs font-bold text-purple-400 mb-2 border-b border-slate-700 pb-1">Assign Role</h3>
-          <div class="flex flex-col gap-2 mb-4">
-            <div class="flex gap-2 relative">
-              <div class="relative w-3/5">
-                <input type="text" id="prog-add-name" onkeyup="filterProgNames()" onfocus="filterProgNames()" autocomplete="off" placeholder="Name..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-purple-500">
-                <div id="prog-name-dropdown" class="absolute z-50 w-full bg-slate-700 border border-slate-500 rounded-lg mt-1 hidden max-h-40 overflow-y-auto shadow-2xl"></div>
-              </div>
-              <input type="text" id="prog-add-role" list="prog-role-suggestions" placeholder="Role..." class="w-2/5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-3 text-sm text-white focus:outline-none focus:border-purple-500">
-              <datalist id="prog-role-suggestions"></datalist>
-            </div>
-            <div id="prog-guest-email-container" class="hidden transition-all">
-              <label class="block text-[10px] text-yellow-400 mb-1"><i class="fa-solid fa-user-astronaut mr-1"></i>Guest detected. Email needed for reminder:</label>
-              <input type="email" id="prog-add-email" placeholder="Guest Email" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-yellow-500">
-            </div>
-            <button onclick="confirmAction('Add this person to the event roster?', addPersonToProgram)" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg text-sm transition shadow border border-slate-600">
-              <i class="fa-solid fa-plus mr-2"></i>Add to Roster
-            </button>
-          </div>
-
-          <h3 class="text-xs font-bold text-slate-400 mb-2">Program Roster (<span id="prog-roster-count">0</span>)</h3>
-          <div id="prog-roster-list-ui" class="space-y-2 mb-6 min-h-[50px] bg-slate-900/50 p-2 rounded-lg border border-slate-700/50"></div>
-          <div class="flex gap-3 mt-4">
-            <button onclick="closeModal('program')" class="w-1/3 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg text-sm transition">Cancel</button>
-            <button id="btn-delete-prog" onclick="confirmAction('Delete this event?', deleteProgram)" class="w-1/3 bg-red-900/60 hover:bg-red-600 text-red-400 hover:text-white border border-red-800 font-bold py-3 rounded-lg text-sm transition hidden"><i class="fa-solid fa-trash"></i></button>
-            <button onclick="confirmAction('Save this program?', saveProgramDetails)" class="flex-grow bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-lg text-sm transition">Save Event</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ANNOUNCEMENTS TAB -->
-      <div id="tab-announcements" class="tab-content p-4 hidden">
-        <div class="mb-5 ml-1">
-          <h2 class="text-xl font-bold text-white leading-tight">Announcement Wizard</h2>
-          <p class="text-xs text-yellow-400 mt-1">Draft and preview your email blast.</p>
-        </div>
-
-        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 mb-4 shadow-lg">
-          <label class="block text-xs font-bold text-yellow-400 mb-3 uppercase tracking-wider"><i class="fa-solid fa-users mr-1"></i> 1. Select Audience</label>
-          <select id="announce-target-type" onchange="changeAnnounceTarget(); updateLivePreview();" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-yellow-500 mb-3 transition shadow-inner">
+      <!-- BROADCAST / ANNOUNCEMENTS -->
+      <div id="tab-announcements" class="tab-content">
+        <div class="swiss-card p-4 mb-4">
+          <label class="block text-[10px] font-bold text-[#0F3D3E] mb-2.5 uppercase tracking-widest">1. Select Audience</label>
+          <select id="announce-target-type" onchange="changeAnnounceTarget(); updateLivePreview();" class="swiss-input w-full px-3.5 py-2.5 text-sm mb-3">
             <option value="All Members">All Members</option>
             <option value="Specific Member">Specific Member</option>
             <option value="Specific City">Specific City</option>
@@ -495,178 +201,117 @@
             <option value="Specific Ministry Group">Specific Ministry Group</option>
           </select>
 
-          <div id="announce-specific-container" class="hidden mb-2">
-            <label id="announce-specific-label" class="block text-xs font-bold text-slate-400 mb-1"></label>
+          <div id="announce-specific-container" class="hidden">
+            <label id="announce-specific-label" class="block text-xs font-bold text-slate-500 mb-1.5"></label>
             <div class="relative w-full">
-              <input type="text" id="announce-specific-input" onkeyup="filterAnnounceTarget()" onfocus="filterAnnounceTarget()" autocomplete="off" placeholder="Search..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-yellow-500 transition shadow-inner">
-              <select id="announce-specific-select" onchange="updateLivePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-yellow-500 hidden transition shadow-inner"></select>
-              <div id="announce-name-dropdown" class="absolute z-50 w-full bg-slate-700 border border-slate-500 rounded-lg mt-1 hidden max-h-40 overflow-y-auto shadow-2xl"></div>
+              <input type="text" id="announce-specific-input" onkeyup="filterAnnounceTarget()" onfocus="filterAnnounceTarget()" autocomplete="off" placeholder="Search..." class="swiss-input w-full px-3.5 py-2.5 text-sm">
+              <select id="announce-specific-select" onchange="updateLivePreview()" class="swiss-input w-full px-3.5 py-2.5 text-sm hidden"></select>
+              <div id="announce-name-dropdown" class="absolute z-50 w-full bg-white border border-slate-200 rounded-xl mt-1 hidden max-h-40 overflow-y-auto shadow-xl"></div>
             </div>
             <div id="announce-selected-members" class="flex flex-wrap gap-2 mt-3"></div>
           </div>
         </div>
 
-        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 mb-4 shadow-lg">
-          <label class="block text-xs font-bold text-yellow-400 mb-3 uppercase tracking-wider"><i class="fa-solid fa-pen mr-1"></i> 2. Compose Message</label>
-          <input type="text" id="announce-subject" oninput="updateLivePreview()" placeholder="Email Subject" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-yellow-500 mb-3 transition shadow-inner">
-          <textarea id="announce-message" rows="5" oninput="updateLivePreview()" placeholder="Type your announcement here... (Use Enter for new lines)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-yellow-500 transition shadow-inner"></textarea>
+        <div class="swiss-card p-4 mb-4">
+          <label class="block text-[10px] font-bold text-[#0F3D3E] mb-2.5 uppercase tracking-widest">2. Compose Message</label>
+          <input type="text" id="announce-subject" oninput="updateLivePreview()" placeholder="Email Subject" class="swiss-input w-full px-3.5 py-2.5 text-sm mb-3">
+          <textarea id="announce-message" rows="5" oninput="updateLivePreview()" placeholder="Write your announcement here..." class="swiss-input w-full px-3.5 py-2.5 text-sm"></textarea>
         </div>
 
-        <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-5 border border-slate-700 mb-6 shadow-2xl relative overflow-hidden">
-          <div class="absolute top-0 left-0 w-full h-1 bg-yellow-500"></div>
-          <div class="flex justify-between items-center mb-3">
-            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-eye mr-1"></i> Email Preview</label>
-          </div>
-          <div id="announce-recipient-preview" class="text-xs text-yellow-400 font-bold mb-3 hidden bg-yellow-900/20 p-2 rounded-lg border border-yellow-700/50"></div>
-          <div class="bg-white rounded-lg p-4 shadow-inner min-h-[120px]">
-            <p id="live-preview-subject" class="text-sm font-black text-slate-800 mb-2 border-b border-slate-200 pb-2">Subject: ...</p>
-            <div id="live-preview-body" class="text-sm text-slate-600 whitespace-pre-wrap font-sans leading-relaxed">Your message will appear here...</div>
+        <div class="swiss-card p-4 mb-5">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Live Preview</label>
+          <div id="announce-recipient-preview" class="text-xs mb-3 hidden bg-[#E6F0F0] p-2.5 rounded-xl border border-[#0F3D3E]/15"></div>
+          <div class="bg-[#F8FAFC] rounded-xl p-3.5 border border-slate-200/80 min-h-[100px]">
+            <p id="live-preview-subject" class="text-sm font-bold text-slate-900 mb-2 border-b border-slate-200 pb-2">Subject: ...</p>
+            <div id="live-preview-body" class="text-xs text-slate-600 whitespace-pre-wrap leading-relaxed">Your message will appear here...</div>
           </div>
         </div>
 
-        <button onclick="confirmAction('Are you sure you want to blast this announcement?', sendAnnouncement)" class="w-full bg-gradient-to-r from-yellow-600 to-yellow-500 hover:from-yellow-500 hover:to-yellow-400 text-white font-black py-4 rounded-xl text-sm transition-transform hover:scale-[1.02] shadow-[0_0_15px_rgba(202,138,4,0.4)] flex items-center justify-center gap-2">
-          <i class="fa-solid fa-paper-plane"></i> Blast Email
+        <button onclick="confirmAction('Send this broadcast email now?', sendAnnouncement)" class="w-full swiss-btn-primary font-bold py-3.5 rounded-xl text-sm shadow-md flex items-center justify-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i> Send Broadcast
         </button>
       </div>
 
-      <!-- ABOUT TAB -->
+      <!-- ABOUT -->
       <div id="tab-about" class="tab-content">
-        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 text-center shadow-lg">
-          <div class="bg-pink-900/40 p-4 rounded-full text-pink-400 text-4xl w-20 h-20 flex items-center justify-center mx-auto mb-4">
+        <div class="swiss-card p-6 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-[#0F3D3E] text-white text-2xl flex items-center justify-center mx-auto mb-4 shadow-md">
             <i class="fa-solid fa-church"></i>
           </div>
-          <h2 class="text-xl font-bold text-white mb-2">Ethiopian Fellowship in CR</h2>
-          <p class="text-xs text-slate-400 mb-6">Version 7.0</p>
-          <div class="text-sm text-slate-300 leading-relaxed text-left space-y-4">
-            <p>Welcome to the central management hub for the Ethiopian Fellowship in the Czech Republic.</p>
-            <p>This application was designed to serve as a unified platform bridging our communities across Prague, Brno, and beyond. It empowers our coordinators to manage directories, track financial contributions, schedule programs, and foster better communication through automated systems.</p>
-            <p><strong>Our Mission:</strong> To gather, grow, and support the Ethiopian Christian community across the Czech Republic through worship, prayer, and fellowship.</p>
-            <p class="italic text-slate-400 text-center mt-6">"How good and pleasant it is when God's people live together in unity!"<br> - Psalm 133:1</p>
+          <h2 class="text-lg font-extrabold text-slate-900 mb-1">Ethiopian Fellowship in CR</h2>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-[#0F3D3E] mb-5">Soft Swiss Edition • v8.0</p>
+          <div class="text-sm text-slate-600 leading-relaxed text-left space-y-3.5">
+            <p>Welcome to the central community hub for the Ethiopian Fellowship in the Czech Republic.</p>
+            <p>This platform connects our fellowship across Prague, Brno, and beyond—bringing schedules, highlights, directories, small groups, and stewardship into one clean home.</p>
+            <p><strong class="text-slate-900">Our Mission:</strong> To gather, grow, and support the Ethiopian Christian community across the Czech Republic through worship, prayer, and fellowship.</p>
+            <p class="italic text-slate-500 text-center pt-4 border-t border-slate-100 text-xs">"How good and pleasant it is when God's people live together in unity!"<br>— Psalm 133:1</p>
           </div>
         </div>
       </div>
 
-      <!-- MEMBERS TAB -->
-      <div id="tab-members" class="tab-content hidden p-4">
-        <div class="bg-slate-800 rounded-xl p-5 mb-6 border border-slate-700 shadow-lg">
-          <h2 class="text-sm font-bold text-white mb-4">Add Member</h2>
-          <div class="flex flex-col gap-3">
-            <input type="text" id="new-member-name" onkeyup="validateNewMember()" placeholder="Full Name (Include Father's Name)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 shadow-inner">
-            <input type="email" id="new-member-email" onkeyup="validateNewMember()" placeholder="Email address (Required)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 shadow-inner">
+      <!-- PEOPLE / MEMBERS DIRECTORY -->
+      <div id="tab-members" class="tab-content">
+        <div class="swiss-card p-4 mb-5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Register Member</h2>
+          <div class="flex flex-col gap-2.5">
+            <input type="text" id="new-member-name" onkeyup="validateNewMember()" placeholder="Full Name (Include Father's Name)" class="swiss-input w-full px-3.5 py-2.5 text-sm">
+            <input type="email" id="new-member-email" onkeyup="validateNewMember()" placeholder="Email address (Required)" class="swiss-input w-full px-3.5 py-2.5 text-sm">
             <div class="grid grid-cols-2 gap-2 mt-1">
-              <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg p-3 cursor-pointer hover:border-blue-500 transition">
-                <input type="radio" name="new-member-status" value="OLD" onchange="validateNewMember()" class="w-4 h-4 text-blue-600 bg-slate-800 border-slate-600">
-                <span class="text-xs font-bold text-slate-300">Old Member</span>
+              <label class="flex items-center gap-2 bg-[#F8FAFC] border border-slate-200 rounded-xl p-2.5 cursor-pointer hover:border-[#0F3D3E] transition">
+                <input type="radio" name="new-member-status" value="OLD" onchange="validateNewMember()" class="w-4 h-4 accent-[#0F3D3E]">
+                <span class="text-xs font-bold text-slate-700">Old Member</span>
               </label>
-              <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg p-3 cursor-pointer hover:border-blue-500 transition">
-                <input type="radio" name="new-member-status" value="NEW" onchange="validateNewMember()" class="w-4 h-4 text-blue-600 bg-slate-800 border-slate-600">
-                <span class="text-xs font-bold text-slate-300">New Member</span>
+              <label class="flex items-center gap-2 bg-[#F8FAFC] border border-slate-200 rounded-xl p-2.5 cursor-pointer hover:border-[#0F3D3E] transition">
+                <input type="radio" name="new-member-status" value="NEW" onchange="validateNewMember()" class="w-4 h-4 accent-[#0F3D3E]">
+                <span class="text-xs font-bold text-slate-700">New Member</span>
               </label>
             </div>
-            <button id="btn-add-member" disabled onclick="confirmAction('Are you sure you want to add this new member?', addMember)" class="mt-2 w-full bg-blue-600/30 text-white/30 cursor-not-allowed font-bold py-3 rounded-lg text-sm transition border border-blue-800/30">Add Member</button>
+            <button id="btn-add-member" disabled onclick="confirmAction('Add this new member to the directory?', addMember)" class="mt-2 w-full bg-slate-200 text-slate-400 cursor-not-allowed font-bold py-3 rounded-xl text-sm transition">Add Member</button>
           </div>
         </div>
-        <input type="text" id="member-search-input" onkeyup="renderMembersTab()" placeholder="Search members..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white mb-4 focus:outline-none focus:border-blue-500 shadow-inner">
-        <div id="members-list-ui" class="space-y-2"></div>
-      </div>
 
-      <!-- EDIT PROFILE MODAL -->
-      <div id="edit-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center px-4">
-        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
-          <h2 class="text-lg font-bold text-white mb-4">Edit Profile</h2>
-          <input type="hidden" id="edit-old-name">
-          <div class="flex flex-col items-center mb-4">
-            <div id="edit-avatar" class="w-24 h-24 rounded-full bg-slate-700 border-2 border-slate-600 overflow-hidden flex items-center justify-center text-3xl font-bold text-slate-300 mb-2"></div>
-            <input type="file" id="edit-photo-gallery" accept=".jpg, .jpeg, .png, image/jpeg, image/png" class="hidden" onchange="photoPicked(this)">
-            <input type="file" id="edit-photo-camera" accept=".jpg, .jpeg, .png, image/jpeg, image/png" capture="user" class="hidden" onchange="photoPicked(this)">
-            <div class="flex gap-2">
-              <button onclick="openCameraUI()" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg border border-slate-600"><i class="fa-solid fa-camera mr-1"></i>Camera</button>
-              <button onclick="document.getElementById('edit-photo-gallery').click()" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg border border-slate-600"><i class="fa-solid fa-image mr-1"></i>Gallery</button>
-            </div>
-            <p id="photo-status" class="text-[10px] text-slate-500 mt-1">Profile Picture</p>
-          </div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">Full Name</label>
-          <input type="text" id="edit-new-name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white mb-3 focus:outline-none focus:border-blue-500">
-          <label class="block text-xs font-bold text-slate-400 mb-1">Email Address</label>
-          <input type="email" id="edit-new-email" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white mb-3 focus:outline-none focus:border-blue-500">
-          <label class="block text-xs font-bold text-slate-400 mb-1">Phone Number</label>
-          <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg mb-3 focus-within:border-blue-500 overflow-hidden">
-            <span class="px-3 text-sm text-slate-400 font-bold bg-slate-800 border-r border-slate-700 py-2">+420</span>
-            <input type="text" id="edit-new-phone" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full bg-transparent px-3 py-2 text-sm text-white focus:outline-none" placeholder="123456789">
-          </div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">City</label>
-          <select id="edit-new-city" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white mb-3 focus:outline-none focus:border-blue-500">
-            <option value="">Select a city...</option>
-            <option value="Prague">Prague</option>
-            <option value="Brno">Brno</option>
-            <option value="Ostrava">Ostrava</option>
-            <option value="Pardubice">Pardubice</option>
-            <option value="Liberec">Liberec</option>
-            <option value="Zlín">Zlín</option>
-            <option value="Plzeň">Plzeň</option>
-            <option value="Olomouc">Olomouc</option>
-            <option value="České Budějovice">České Budějovice</option>
-            <option value="Hradec Králové">Hradec Králové</option>
-            <option value="Ústí nad Labem">Ústí nad Labem</option>
-            <option value="Karlovy Vary">Karlovy Vary</option>
-            <option value="Jihlava">Jihlava</option>
-          </select>
-          <label class="block text-xs font-bold text-slate-400 mb-1">Membership Start Month (Payments)</label>
-          <input type="month" id="edit-join-month" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white mb-3 focus:outline-none focus:border-blue-500">
-          <label class="block text-xs font-bold text-slate-400 mb-1">Birthday (Day & Month)</label>
-          <div class="flex gap-2 mb-5">
-            <select id="edit-dob-day" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white focus:outline-none focus:border-blue-500"></select>
-            <select id="edit-dob-month" class="w-2/3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white focus:outline-none focus:border-blue-500"></select>
-          </div>
-          <div id="admin-role-container" class="hidden">
-            <label class="block text-xs font-bold text-yellow-400 mb-1"><i class="fa-solid fa-key mr-1"></i>System Role</label>
-            <select id="edit-new-role" class="w-full bg-slate-900 border border-yellow-700 rounded-lg px-3 py-2 text-sm text-yellow-100 mb-5 focus:outline-none focus:border-yellow-500 shadow-inner">
-              <option value="">Standard Member</option>
-              <option value="Admin">System Admin</option>
-            </select>
-          </div>
-          <div class="flex gap-3">
-            <button onclick="closeEditModal()" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 rounded-lg text-sm transition">Cancel</button>
-            <button onclick="confirmAction('Update this profile?', saveEditMember)" class="w-1/2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-lg text-sm transition">Update</button>
-          </div>
+        <div class="relative mb-3">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+          <input type="text" id="member-search-input" onkeyup="renderMembersTab()" placeholder="Search people..." class="swiss-input w-full pl-9 pr-4 py-2.5 text-sm bg-white">
         </div>
+        <div id="members-list-ui" class="space-y-2.5"></div>
       </div>
 
-      <!-- FINANCE: CONTRIBUTION TAB -->
-      <div id="tab-contribution" class="tab-content hidden p-4">
+      <!-- TREASURY: MONTHLY CONTRIBUTIONS -->
+      <div id="tab-contribution" class="tab-content">
         <div class="mb-4">
-          <label class="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider">Select Member</label>
+          <label class="block text-[10px] font-bold text-slate-400 mb-2 uppercase tracking-widest px-1">Select Member</label>
           <div class="relative w-full">
-            <input type="text" id="pay-member-search" onkeyup="filterPayMembers()" onfocus="filterPayMembers()" autocomplete="off" placeholder="Search member name..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-blue-500 outline-none shadow-inner">
-            <div id="pay-member-dropdown" class="absolute z-50 w-full bg-slate-700 border border-slate-500 rounded-lg mt-1 hidden max-h-40 overflow-y-auto shadow-2xl"></div>
+            <input type="text" id="pay-member-search" onkeyup="filterPayMembers()" onfocus="filterPayMembers()" autocomplete="off" placeholder="Search member name..." class="swiss-input w-full px-4 py-3 text-sm bg-white">
+            <div id="pay-member-dropdown" class="absolute z-50 w-full bg-white border border-slate-200 rounded-xl mt-1 hidden max-h-48 overflow-y-auto shadow-xl"></div>
           </div>
         </div>
 
-        <div id="pay-smart-card" class="hidden bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-5 border border-slate-700 shadow-xl mb-5 relative overflow-hidden">
-          <div class="absolute top-0 left-0 w-full h-1 bg-blue-500" id="pay-card-top-bar"></div>
-          <div class="flex items-center gap-4 mb-4">
-            <div id="pay-card-avatar" class="w-14 h-14 rounded-full bg-slate-700 border-2 border-slate-600 flex items-center justify-center font-bold text-slate-300 text-xl shadow-lg"></div>
-            <div>
-              <h2 id="pay-card-name" class="text-lg font-bold text-white leading-tight">Member Name</h2>
-              <span id="pay-card-status" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded mt-1.5 inline-block border">Status</span>
+        <div id="pay-smart-card" class="hidden swiss-card p-5 mb-4 relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-1.5 bg-[#0F3D3E]" id="pay-card-top-bar"></div>
+          <div class="flex items-center gap-3.5 mb-4 pt-1">
+            <div id="pay-card-avatar" class="w-12 h-12 rounded-full bg-[#E6F0F0] border border-[#0F3D3E]/15 flex items-center justify-center font-bold text-[#0F3D3E] text-lg shrink-0"></div>
+            <div class="min-w-0">
+              <h2 id="pay-card-name" class="text-base font-extrabold text-slate-900 leading-tight truncate">Member Name</h2>
+              <span id="pay-card-status" class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full mt-1 inline-block border">Status</span>
             </div>
           </div>
-          <div class="flex justify-between items-center bg-slate-900/60 p-3 rounded-lg border border-slate-700/50">
+          <div class="flex justify-between items-center bg-[#F8FAFC] p-3 rounded-xl border border-slate-200/80">
             <div>
               <p class="text-[10px] text-slate-400 uppercase font-bold">Next Due</p>
-              <p id="pay-card-next-due" class="text-sm font-bold text-white">...</p>
+              <p id="pay-card-next-due" class="text-sm font-bold text-slate-900">...</p>
             </div>
             <div class="text-right">
-              <p class="text-[10px] text-slate-400 uppercase font-bold">Total Up-to-Date</p>
-              <p id="pay-card-lifetime" class="text-sm font-black text-blue-400">0 CZK</p>
+              <p class="text-[10px] text-slate-400 uppercase font-bold">Total Paid</p>
+              <p id="pay-card-lifetime" class="text-sm font-extrabold text-[#0F3D3E]">0 CZK</p>
             </div>
           </div>
           <div id="pay-warning-container" class="mt-3"></div>
         </div>
 
-        <div id="pay-controls" class="hidden bg-slate-800 rounded-xl p-4 border border-slate-700 mb-6 shadow-lg">
-          <label class="block text-xs font-bold text-slate-400 mb-2">Payment Amount (CZK)</label>
-          <select id="pay-amount" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white mb-4 focus:outline-none focus:border-blue-500 shadow-inner">
+        <div id="pay-controls" class="hidden swiss-card p-4 mb-5">
+          <label class="block text-xs font-bold text-slate-500 mb-2">Payment Amount (CZK)</label>
+          <select id="pay-amount" class="swiss-input w-full px-3.5 py-3 text-sm mb-3">
             <option value="100">100 CZK (1 month)</option>
             <option value="200">200 CZK (2 months)</option>
             <option value="300">300 CZK (3 months)</option>
@@ -681,141 +326,136 @@
             <option value="1200">1,200 CZK (12 months / 1 Year)</option>
           </select>
           <input type="hidden" id="pay-selected-member-name">
-          <button onclick="confirmAction('Save this payment?', savePayment)" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg text-sm transition shadow-lg">Save Payment</button>
+          <button onclick="confirmAction('Save this payment?', savePayment)" class="w-full swiss-btn-primary font-bold py-3 rounded-xl text-sm shadow-xs">Save Payment</button>
         </div>
 
-        <div class="flex justify-between items-center mb-3 ml-1 mt-2">
-          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Transaction History</h3>
-        </div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2.5 px-1">Transaction History</p>
         <div id="pay-history-list" class="space-y-2"></div>
       </div>
 
-      <!-- FINANCE: GIVE TAB -->
+      <!-- TREASURY: GENEROSITY GIVING -->
       <div id="tab-give" class="tab-content">
-        <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 mb-4">
-          <h2 class="text-sm font-bold text-slate-300 mb-3">Generosity Giving</h2>
+        <div class="swiss-card p-4 mb-5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Record Generosity Gift</h2>
           <div class="flex gap-2 mb-3">
-            <input type="number" id="new-give-amount" placeholder="CZK" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500">
+            <input type="number" id="new-give-amount" placeholder="CZK" class="swiss-input w-1/3 px-3 py-2.5 text-sm">
             <div class="relative w-2/3">
-              <input type="text" id="new-give-name" onkeyup="filterNames('giver')" onfocus="filterNames('giver')" autocomplete="off" placeholder="Giver name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500">
-              <div id="giver-dropdown" class="absolute z-50 w-full bg-slate-800 border border-slate-600 rounded-lg mt-1 hidden max-h-40 overflow-y-auto shadow-xl"></div>
+              <input type="text" id="new-give-name" onkeyup="filterNames('giver')" onfocus="filterNames('giver')" autocomplete="off" placeholder="Giver name" class="swiss-input w-full px-3.5 py-2.5 text-sm">
+              <div id="giver-dropdown" class="absolute z-50 w-full bg-white border border-slate-200 rounded-xl mt-1 hidden max-h-40 overflow-y-auto shadow-xl"></div>
             </div>
           </div>
-          <button onclick="confirmAction('Log this generosity gift?', saveGive)" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg text-sm transition">Give</button>
+          <button onclick="confirmAction('Log this generosity gift?', saveGive)" class="w-full swiss-btn-primary font-bold py-3 rounded-xl text-sm shadow-xs">Record Gift</button>
         </div>
-        <h3 class="text-sm font-bold text-slate-300 mb-3 ml-1">Give History</h3>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2.5 px-1">Giving History</p>
         <div id="give-history-list" class="space-y-2"></div>
       </div>
 
-      <!-- FINANCE: REPORTS TAB -->
-      <div id="tab-reports" class="tab-content hidden p-4">
-        <div class="grid grid-cols-2 gap-3 mb-6 mt-2">
-          <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-4 border border-slate-700 shadow-lg relative overflow-hidden">
-            <div class="absolute -right-3 -bottom-4 text-blue-500/10 text-6xl"><i class="fa-solid fa-hand-holding-dollar"></i></div>
-            <p class="text-[10px] text-slate-400 uppercase font-bold mb-1 relative z-10">YTD Monthly Pay</p>
-            <p id="report-ytd-pay" class="text-xl font-black text-blue-400 relative z-10">0 CZK</p>
+      <!-- TREASURY: REPORTS -->
+      <div id="tab-reports" class="tab-content">
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="swiss-card p-4">
+            <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">YTD Monthly</p>
+            <p id="report-ytd-pay" class="text-lg font-extrabold text-[#0F3D3E]">0 CZK</p>
           </div>
-          <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-4 border border-slate-700 shadow-lg relative overflow-hidden">
-            <div class="absolute -right-3 -bottom-4 text-green-500/10 text-6xl"><i class="fa-solid fa-hand-holding-heart"></i></div>
-            <p class="text-[10px] text-slate-400 uppercase font-bold mb-1 relative z-10">YTD Generosity</p>
-            <p id="report-ytd-give" class="text-xl font-black text-green-400 relative z-10">0 CZK</p>
+          <div class="swiss-card p-4">
+            <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">YTD Generosity</p>
+            <p id="report-ytd-give" class="text-lg font-extrabold text-emerald-700">0 CZK</p>
           </div>
         </div>
 
-        <h2 class="text-sm font-bold text-slate-300 mb-3 ml-1">Monthly Breakdown</h2>
-        <div id="reports-monthly-list" class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden mb-6 shadow-lg"></div>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-1">Monthly Breakdown</p>
+        <div id="reports-monthly-list" class="swiss-card overflow-hidden mb-5"></div>
 
-        <h2 class="text-sm font-bold text-slate-300 mb-3 ml-1">Giving History</h2>
-        <div id="reports-giving-list" class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden mb-6 shadow-lg"></div>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-1">Giving History</p>
+        <div id="reports-giving-list" class="swiss-card overflow-hidden mb-5"></div>
 
-        <h2 class="text-sm font-bold text-slate-300 mb-3 ml-1">Special Events</h2>
-        <div id="reports-campaigns-list" class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-lg mb-4"></div>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-1">Special Events</p>
+        <div id="reports-campaigns-list" class="swiss-card overflow-hidden mb-4"></div>
       </div>
 
-      <!-- FINANCE: BALANCE & EXPENSES TAB -->
-      <div id="tab-balance" class="tab-content hidden p-4">
-        <div class="bg-gradient-to-br from-blue-900 to-slate-900 rounded-2xl p-6 border border-blue-700/50 shadow-2xl mb-6 relative overflow-hidden">
-          <div class="absolute -top-6 -right-6 text-blue-800/40 text-9xl"><i class="fa-solid fa-wallet"></i></div>
-          <p class="text-xs font-bold text-blue-300 uppercase tracking-wider mb-1 relative z-10">Total Church Balance</p>
-          <p id="bal-current" class="text-4xl font-black text-white mb-4 relative z-10">0 CZK</p>
+      <!-- TREASURY: BALANCE & EXPENSES -->
+      <div id="tab-balance" class="tab-content">
+        <div class="bg-[#0F3D3E] text-white rounded-[22px] p-5 shadow-md mb-4">
+          <p class="text-[10px] font-bold text-teal-200 uppercase tracking-widest mb-1">Total Church Balance</p>
+          <p id="bal-current" class="text-3xl font-extrabold text-white mb-4">••• CZK</p>
 
-          <div class="w-full bg-slate-800 rounded-full h-2 mb-2 flex overflow-hidden relative z-10">
-            <div id="bal-bar-income" class="bg-green-500 h-2 rounded-l-full" style="width: 50%"></div>
-            <div id="bal-bar-expense" class="bg-red-500 h-2 rounded-r-full" style="width: 50%"></div>
+          <div class="w-full bg-white/15 rounded-full h-2 mb-4 flex overflow-hidden">
+            <div id="bal-bar-income" class="bg-emerald-400 h-2" style="width: 50%"></div>
+            <div id="bal-bar-expense" class="bg-red-400 h-2" style="width: 50%"></div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4 mt-4 relative z-10">
+          <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/15">
             <div>
-              <p class="text-[10px] text-slate-400 uppercase font-bold mb-0.5"><i class="fa-solid fa-arrow-down text-green-400 mr-1"></i>Total Income</p>
-              <p id="bal-total-income" class="text-lg font-bold text-green-400">0 CZK</p>
+              <p class="text-[10px] text-teal-200/80 uppercase font-bold mb-0.5">Total Income</p>
+              <p id="bal-total-income" class="text-sm font-bold text-emerald-300">••• CZK</p>
             </div>
             <div>
-              <p class="text-[10px] text-slate-400 uppercase font-bold mb-0.5"><i class="fa-solid fa-arrow-up text-red-400 mr-1"></i>Total Spent</p>
-              <p id="bal-spent" class="text-lg font-bold text-red-400">0 CZK</p>
+              <p class="text-[10px] text-teal-200/80 uppercase font-bold mb-0.5">Total Spent</p>
+              <p id="bal-spent" class="text-sm font-bold text-red-300">••• CZK</p>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 mb-6">
-          <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 shadow-md">
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="swiss-card p-3.5">
             <p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Monthly Pay</p>
-            <p id="bal-collected" class="text-md font-bold text-white">0 CZK</p>
+            <p id="bal-collected" class="text-sm font-extrabold text-slate-900">••• CZK</p>
           </div>
-          <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 shadow-md">
+          <div class="swiss-card p-3.5">
             <p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Generosity Give</p>
-            <p id="bal-given" class="text-md font-bold text-white">0 CZK</p>
+            <p id="bal-given" class="text-sm font-extrabold text-slate-900">••• CZK</p>
           </div>
         </div>
 
-        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 mb-6 shadow-lg">
-          <h2 class="text-sm font-bold text-white mb-3">Log Expense</h2>
+        <div class="swiss-card p-4 mb-5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Log Expense</h2>
           <div class="flex gap-2 mb-3">
-            <input type="number" id="new-exp-amount" placeholder="Amount" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-red-500 transition shadow-inner">
-            <input type="text" id="new-exp-reason" placeholder="Reason for expense" class="w-2/3 bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-red-500 transition shadow-inner">
+            <input type="number" id="new-exp-amount" placeholder="Amount" class="swiss-input w-1/3 px-3 py-2.5 text-sm">
+            <input type="text" id="new-exp-reason" placeholder="Reason for expense" class="swiss-input w-2/3 px-3.5 py-2.5 text-sm">
           </div>
-          <button onclick="confirmAction('Log this expense?', saveExpense)" class="w-full bg-red-900/60 hover:bg-red-600 text-red-100 font-bold py-3 rounded-lg text-sm border border-red-800 transition shadow">Save Expense</button>
+          <button onclick="confirmAction('Log this expense?', saveExpense)" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm transition shadow-xs">Save Expense</button>
         </div>
 
-        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 ml-1">Spending History</h3>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2.5 px-1">Spending History</p>
         <div id="expense-history-list" class="space-y-2"></div>
       </div>
 
-      <!-- FINANCE: SPECIAL EVENTS / CAMPAIGNS TAB -->
+      <!-- TREASURY: SPECIAL EVENTS / CAMPAIGNS -->
       <div id="tab-campaigns" class="tab-content">
         <div id="campaigns-dashboard-view">
-          <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg mb-6">
-            <h3 class="text-sm font-bold text-white mb-3"><i class="fa-solid fa-plus text-purple-400 mr-2"></i>Create Special Event</h3>
+          <div class="swiss-card p-4 mb-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Create Special Event</h3>
             <div class="flex gap-2">
-              <input type="text" id="new-campaign-name" placeholder="Event Name (e.g. Summer Retreat)" class="w-2/3 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-purple-500 outline-none">
-              <input type="date" id="new-campaign-date" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-purple-500 outline-none">
+              <input type="text" id="new-campaign-name" placeholder="Event Name (e.g. Summer Retreat)" class="swiss-input w-2/3 px-3.5 py-2.5 text-sm">
+              <input type="date" id="new-campaign-date" class="swiss-input w-1/3 px-2.5 py-2.5 text-xs">
             </div>
-            <button onclick="createNewCampaign()" class="w-full mt-3 bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 rounded-lg text-sm transition shadow">Create Event</button>
+            <button onclick="createNewCampaign()" class="w-full mt-3 swiss-btn-primary font-bold py-2.5 rounded-xl text-sm shadow-xs">Create Event</button>
           </div>
-          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 ml-1">Active Events</h3>
-          <div id="active-campaigns-list" class="space-y-3"></div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2.5 px-1">Active Events</p>
+          <div id="active-campaigns-list" class="space-y-2.5"></div>
         </div>
 
         <div id="campaigns-collection-view" class="hidden">
-          <div class="bg-gradient-to-r from-purple-900/40 to-slate-800 rounded-xl p-5 border border-purple-700/50 shadow-lg mb-6 text-center">
-            <h2 id="collection-campaign-title" class="text-xl font-bold text-white mb-1">Event Name</h2>
-            <p id="collection-campaign-total" class="text-sm text-purple-300 font-bold">Total Collected: 0 CZK</p>
+          <div class="bg-[#0F3D3E] text-white rounded-[22px] p-5 shadow-md mb-5 text-center">
+            <h2 id="collection-campaign-title" class="text-lg font-extrabold mb-1">Event Name</h2>
+            <p id="collection-campaign-total" class="text-xs text-teal-200 font-bold">Total Collected: 0 CZK</p>
           </div>
 
-          <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg mb-6">
-            <h3 class="text-sm font-bold text-white mb-3">Record Payment</h3>
-            <div class="space-y-3">
+          <div class="swiss-card p-4 mb-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Record Payment</h3>
+            <div class="space-y-2.5">
               <div class="relative w-full">
-                <input type="text" id="campaign-payer-name" onkeyup="filterCampaignPayer()" onfocus="filterCampaignPayer()" autocomplete="off" placeholder="Payer Name (Search or Type Guest)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-purple-500 outline-none">
-                <div id="campaign-payer-dropdown" class="absolute z-50 w-full bg-slate-700 border border-slate-500 rounded-lg mt-1 hidden max-h-40 overflow-y-auto shadow-2xl"></div>
+                <input type="text" id="campaign-payer-name" onkeyup="filterCampaignPayer()" onfocus="filterCampaignPayer()" autocomplete="off" placeholder="Payer Name (Search or Type Guest)" class="swiss-input w-full px-3.5 py-2.5 text-sm">
+                <div id="campaign-payer-dropdown" class="absolute z-50 w-full bg-white border border-slate-200 rounded-xl mt-1 hidden max-h-40 overflow-y-auto shadow-xl"></div>
               </div>
-              <input type="number" id="campaign-payer-amount" placeholder="Amount (CZK)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-purple-500 outline-none">
-              <button onclick="recordCampaignPayment()" class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 rounded-lg text-sm transition shadow-lg">Save Payment</button>
+              <input type="number" id="campaign-payer-amount" placeholder="Amount (CZK)" class="swiss-input w-full px-3.5 py-2.5 text-sm">
+              <button onclick="recordCampaignPayment()" class="w-full swiss-btn-primary font-bold py-2.5 rounded-xl text-sm shadow-xs">Save Payment</button>
             </div>
           </div>
 
-          <div class="flex justify-between items-center mb-3 ml-1">
-            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Payment Roster</h3>
-            <button onclick="toggleUnpaidMembers()" id="btn-toggle-unpaid" class="text-[10px] bg-slate-700 text-slate-300 px-2 py-1 rounded hover:bg-slate-600 transition border border-slate-600">Show Unpaid Members</button>
+          <div class="flex justify-between items-center mb-2.5 px-1">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Payment Roster</p>
+            <button onclick="toggleUnpaidMembers()" id="btn-toggle-unpaid" class="text-[11px] font-bold text-[#0F3D3E] bg-[#E6F0F0] hover:bg-[#d5e7e7] px-3 py-1 rounded-full transition">Show Unpaid</button>
           </div>
           <div id="campaign-roster-list" class="space-y-2"></div>
         </div>
@@ -823,179 +463,366 @@
 
     </div>
 
-    <!-- BOTTOM NAVIGATION (FINANCE HUB) -->
-    <div id="bottom-nav-bar" class="hidden bg-slate-900 border-t border-slate-700 justify-between items-center p-2 pb-4 absolute bottom-0 w-full z-10">
-      <button onclick="switchTab('contribution')" id="nav-contribution" class="nav-btn flex flex-col items-center p-2 w-1/5"><i class="fa-solid fa-hand-holding-dollar mb-1 text-lg"></i><span class="text-[10px] font-bold uppercase tracking-wider">Pay</span></button>
-      <button onclick="openGiveTab()" id="nav-give" class="nav-btn flex flex-col items-center p-2 w-1/5"><i class="fa-solid fa-hand-holding-heart mb-1 text-lg"></i><span class="text-[10px] font-bold uppercase tracking-wider">Give</span></button>
-      <button onclick="switchTab('reports')" id="nav-reports" class="nav-btn flex flex-col items-center p-2 w-1/5"><i class="fa-solid fa-chart-simple mb-1 text-lg"></i><span class="text-[10px] font-bold uppercase tracking-wider">Reports</span></button>
-      <button onclick="switchTab('balance')" id="nav-balance" class="nav-btn flex flex-col items-center p-2 w-1/5"><i class="fa-solid fa-wallet mb-1 text-lg"></i><span class="text-[10px] font-bold uppercase tracking-wider text-center">Bal & Exp</span></button>
-      <button onclick="switchTab('campaigns')" id="nav-campaigns" class="nav-btn flex flex-col items-center p-2 w-1/5"><i class="fa-solid fa-calendar-check mb-1 text-lg text-purple-400"></i><span class="text-[10px] font-bold uppercase tracking-wider text-purple-400">Events</span></button>
+    <!-- TREASURY BOTTOM NAVIGATION -->
+    <div id="bottom-nav-bar" class="hidden bg-white/95 backdrop-blur-md border-t border-slate-200 justify-between items-center px-2 py-2 pb-3 absolute bottom-0 w-full z-20">
+      <button onclick="switchTab('contribution')" id="nav-contribution" class="nav-btn flex flex-col items-center p-1.5 w-1/5"><i class="fa-solid fa-hand-holding-dollar mb-1 text-base"></i><span class="text-[10px] font-bold">Pay</span></button>
+      <button onclick="openGiveTab()" id="nav-give" class="nav-btn flex flex-col items-center p-1.5 w-1/5"><i class="fa-solid fa-hand-holding-heart mb-1 text-base"></i><span class="text-[10px] font-bold">Give</span></button>
+      <button onclick="switchTab('reports')" id="nav-reports" class="nav-btn flex flex-col items-center p-1.5 w-1/5"><i class="fa-solid fa-chart-simple mb-1 text-base"></i><span class="text-[10px] font-bold">Reports</span></button>
+      <button onclick="switchTab('balance')" id="nav-balance" class="nav-btn flex flex-col items-center p-1.5 w-1/5"><i class="fa-solid fa-wallet mb-1 text-base"></i><span class="text-[10px] font-bold">Balance</span></button>
+      <button onclick="switchTab('campaigns')" id="nav-campaigns" class="nav-btn flex flex-col items-center p-1.5 w-1/5"><i class="fa-solid fa-calendar-check mb-1 text-base"></i><span class="text-[10px] font-bold">Events</span></button>
+    </div>
+
+    <!-- MODALS -->
+    <!-- SMALL GROUP MODAL -->
+    <div id="group-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center px-4">
+      <div class="bg-white rounded-[24px] p-5 border border-slate-200 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
+        <h2 id="modal-group-name" class="text-lg font-extrabold text-slate-900 mb-4 border-b border-slate-100 pb-3">Group Name</h2>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D3E] mb-2">Add Person</label>
+        <div class="flex gap-2 mb-3">
+          <div class="relative w-3/5">
+            <input type="text" id="group-add-name" onkeyup="filterNames('group')" onfocus="filterNames('group')" autocomplete="off" placeholder="Name..." class="swiss-input w-full px-3 py-2.5 text-sm">
+            <div id="group-name-dropdown" class="absolute z-50 w-full bg-white border border-slate-200 rounded-xl mt-1 hidden max-h-40 overflow-y-auto shadow-xl"></div>
+          </div>
+          <select id="group-add-role" class="swiss-input w-2/5 px-2 py-2.5 text-sm">
+            <option value="Member">Member</option>
+            <option value="Coordinator">Coordinator</option>
+          </select>
+        </div>
+        <button onclick="confirmAction('Add this person to the small group roster?', function(){ addPersonToTeam('group'); })" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs transition mb-5 border border-slate-200">
+          <i class="fa-solid fa-plus mr-1.5"></i>Add to Roster
+        </button>
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Group Roster (<span id="group-mem-count">0</span>)</h3>
+        <div id="group-members-list-ui" class="space-y-2 mb-5 min-h-[50px] bg-slate-50 p-2 rounded-xl border border-slate-200/70"></div>
+        <div class="flex gap-2">
+          <button onclick="closeModal('group')" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">Cancel</button>
+          <button onclick="confirmAction('Delete this entire group?', deleteGroup)" class="w-1/3 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 font-bold py-2.5 rounded-xl text-sm transition"><i class="fa-solid fa-trash"></i></button>
+          <button onclick="confirmAction('Save these group details?', saveGroupDetails)" class="w-1/3 swiss-btn-primary font-bold py-2.5 rounded-xl text-sm">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MINISTRY MODAL -->
+    <div id="ministry-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center px-4">
+      <div class="bg-white rounded-[24px] p-5 border border-slate-200 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
+        <h2 id="modal-ministry-name" class="text-lg font-extrabold text-slate-900 mb-4 border-b border-slate-100 pb-3">Ministry Name</h2>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D3E] mb-2">Add Person</label>
+        <div class="flex gap-2 mb-3">
+          <div class="relative w-3/5">
+            <input type="text" id="ministry-add-name" onkeyup="filterNames('ministry')" onfocus="filterNames('ministry')" autocomplete="off" placeholder="Name..." class="swiss-input w-full px-3 py-2.5 text-sm">
+            <div id="ministry-name-dropdown" class="absolute z-50 w-full bg-white border border-slate-200 rounded-xl mt-1 hidden max-h-40 overflow-y-auto shadow-xl"></div>
+          </div>
+          <select id="ministry-add-role" class="swiss-input w-2/5 px-2 py-2.5 text-sm">
+            <option value="Member">Member</option>
+            <option value="Coordinator">Leader</option>
+          </select>
+        </div>
+        <button onclick="confirmAction('Add this person to the ministry roster?', function(){ addPersonToTeam('ministry'); })" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs transition mb-5 border border-slate-200">
+          <i class="fa-solid fa-plus mr-1.5"></i>Add to Roster
+        </button>
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Ministry Roster (<span id="ministry-mem-count">0</span>)</h3>
+        <div id="ministry-members-list-ui" class="space-y-2 mb-5 min-h-[50px] bg-slate-50 p-2 rounded-xl border border-slate-200/70"></div>
+        <div class="flex gap-2">
+          <button id="btn-cancel-ministry" onclick="closeModal('ministry')" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">Cancel</button>
+          <button id="btn-delete-ministry" onclick="confirmAction('Delete this entire ministry group?', deleteMinistry)" class="w-1/3 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 font-bold py-2.5 rounded-xl text-sm transition"><i class="fa-solid fa-trash"></i></button>
+          <button id="btn-save-ministry" onclick="confirmAction('Save these ministry details?', saveMinistryDetails)" class="w-1/3 swiss-btn-primary font-bold py-2.5 rounded-xl text-sm">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRAM MODAL -->
+    <div id="program-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center px-4">
+      <div class="bg-white rounded-[24px] p-5 border border-slate-200 w-full max-w-md shadow-2xl max-h-[90vh] overflow-y-auto relative">
+        <h2 id="modal-program-title" class="text-lg font-extrabold text-slate-900 mb-4 border-b border-slate-100 pb-3">Schedule Event</h2>
+        <input type="hidden" id="prog-event-id">
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Event Type</label>
+            <select id="prog-type" onchange="changeProgramType()" class="swiss-input w-full px-2.5 py-2 text-sm">
+              <option value="Friday Fellowship">Friday Fellowship</option>
+              <option value="Monday Online Prayer">Monday Online Prayer</option>
+              <option value="Saturday Monthly Program">Saturday Monthly Program</option>
+              <option value="Special Event">Special Event</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Location</label>
+            <select id="prog-location" class="swiss-input w-full px-2.5 py-2 text-sm">
+              <option value="Prague">Prague</option>
+              <option value="Brno">Brno</option>
+              <option value="Online">Online</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Date</label>
+            <input type="date" id="prog-date" class="swiss-input w-full px-2 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Start</label>
+            <input type="time" id="prog-start" class="swiss-input w-full px-2 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">End</label>
+            <input type="time" id="prog-end" class="swiss-input w-full px-2 py-2 text-xs">
+          </div>
+        </div>
+
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#0F3D3E] mb-2">Assign Role</h3>
+        <div class="flex flex-col gap-2 mb-4">
+          <div class="flex gap-2 relative">
+            <div class="relative w-3/5">
+              <input type="text" id="prog-add-name" onkeyup="filterProgNames()" onfocus="filterProgNames()" autocomplete="off" placeholder="Name..." class="swiss-input w-full px-3 py-2.5 text-sm">
+              <div id="prog-name-dropdown" class="absolute z-50 w-full bg-white border border-slate-200 rounded-xl mt-1 hidden max-h-40 overflow-y-auto shadow-xl"></div>
+            </div>
+            <input type="text" id="prog-add-role" list="prog-role-suggestions" placeholder="Role..." class="swiss-input w-2/5 px-2.5 py-2.5 text-sm">
+            <datalist id="prog-role-suggestions"></datalist>
+          </div>
+          <div id="prog-guest-email-container" class="hidden">
+            <label class="block text-[11px] font-semibold text-amber-700 mb-1">Guest speaker email (for reminder):</label>
+            <input type="email" id="prog-add-email" placeholder="Guest Email" class="swiss-input w-full px-3 py-2 text-sm">
+          </div>
+          <button onclick="confirmAction('Add this person to the event roster?', addPersonToProgram)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs transition border border-slate-200">
+            <i class="fa-solid fa-plus mr-1.5"></i>Add to Roster
+          </button>
+        </div>
+
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Program Roster (<span id="prog-roster-count">0</span>)</h3>
+        <div id="prog-roster-list-ui" class="space-y-2 mb-5 min-h-[50px] bg-slate-50 p-2 rounded-xl border border-slate-200/70"></div>
+        <div class="flex gap-2">
+          <button onclick="closeModal('program')" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">Cancel</button>
+          <button id="btn-delete-prog" onclick="confirmAction('Delete this event?', deleteProgram)" class="w-1/3 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 font-bold py-2.5 rounded-xl text-sm transition hidden"><i class="fa-solid fa-trash"></i></button>
+          <button onclick="confirmAction('Save this program?', saveProgramDetails)" class="flex-grow swiss-btn-primary font-bold py-2.5 rounded-xl text-sm">Save Event</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT PROFILE MODAL -->
+    <div id="edit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center px-4">
+      <div class="bg-white rounded-[24px] p-5 border border-slate-200 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-4">Edit Profile</h2>
+        <input type="hidden" id="edit-old-name">
+        <div class="flex flex-col items-center mb-4">
+          <div id="edit-avatar" class="w-20 h-20 rounded-full bg-[#E6F0F0] border-2 border-slate-200 overflow-hidden flex items-center justify-center text-2xl font-bold text-[#0F3D3E] mb-2"></div>
+          <input type="file" id="edit-photo-gallery" accept=".jpg, .jpeg, .png, image/jpeg, image/png" class="hidden" onchange="photoPicked(this)">
+          <input type="file" id="edit-photo-camera" accept=".jpg, .jpeg, .png, image/jpeg, image/png" capture="user" class="hidden" onchange="photoPicked(this)">
+          <div class="flex gap-2">
+            <button onclick="openCameraUI()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200"><i class="fa-solid fa-camera mr-1"></i>Camera</button>
+            <button onclick="document.getElementById('edit-photo-gallery').click()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200"><i class="fa-solid fa-image mr-1"></i>Gallery</button>
+          </div>
+          <p id="photo-status" class="text-[11px] text-slate-400 mt-1">Profile Picture</p>
+        </div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Full Name</label>
+        <input type="text" id="edit-new-name" class="swiss-input w-full px-3 py-2 text-sm mb-3">
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Email Address</label>
+        <input type="email" id="edit-new-email" class="swiss-input w-full px-3 py-2 text-sm mb-3">
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Phone Number</label>
+        <div class="flex items-center swiss-input mb-3 overflow-hidden">
+          <span class="px-3 text-xs text-slate-500 font-bold bg-slate-100 border-r border-slate-200 py-2.5">+420</span>
+          <input type="text" id="edit-new-phone" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full bg-transparent px-3 py-2 text-sm text-slate-900 focus:outline-none" placeholder="123456789">
+        </div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">City</label>
+        <select id="edit-new-city" class="swiss-input w-full px-3 py-2 text-sm mb-3">
+          <option value="">Select a city...</option>
+          <option value="Prague">Prague</option>
+          <option value="Brno">Brno</option>
+          <option value="Ostrava">Ostrava</option>
+          <option value="Pardubice">Pardubice</option>
+          <option value="Liberec">Liberec</option>
+          <option value="Zlín">Zlín</option>
+          <option value="Plzeň">Plzeň</option>
+          <option value="Olomouc">Olomouc</option>
+          <option value="České Budějovice">České Budějovice</option>
+          <option value="Hradec Králové">Hradec Králové</option>
+          <option value="Ústí nad Labem">Ústí nad Labem</option>
+          <option value="Karlovy Vary">Karlovy Vary</option>
+          <option value="Jihlava">Jihlava</option>
+        </select>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Membership Start Month</label>
+        <input type="month" id="edit-join-month" class="swiss-input w-full px-3 py-2 text-sm mb-3">
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Birthday (Day & Month)</label>
+        <div class="flex gap-2 mb-4">
+          <select id="edit-dob-day" class="swiss-input w-1/3 px-2 py-2 text-sm"></select>
+          <select id="edit-dob-month" class="swiss-input w-2/3 px-2 py-2 text-sm"></select>
+        </div>
+        <div id="admin-role-container" class="hidden mb-4">
+          <label class="block text-[11px] font-bold text-amber-700 mb-1"><i class="fa-solid fa-key mr-1"></i>System Role</label>
+          <select id="edit-new-role" class="swiss-input w-full px-3 py-2 text-sm border-amber-300 bg-amber-50/40">
+            <option value="">Standard Member</option>
+            <option value="Admin">System Admin</option>
+          </select>
+        </div>
+        <div class="flex gap-2.5">
+          <button onclick="closeEditModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">Cancel</button>
+          <button onclick="confirmAction('Update this profile?', saveEditMember)" class="w-1/2 swiss-btn-primary font-bold py-2.5 rounded-xl text-sm">Update</button>
+        </div>
+      </div>
     </div>
 
     <!-- CONFIRMATION MODAL -->
-    <div id="confirm-modal" class="fixed inset-0 bg-black/90 z-[80] hidden flex items-center justify-center px-4">
-      <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 w-full max-w-sm shadow-2xl">
-        <h2 class="text-lg font-bold text-white mb-2"><i class="fa-solid fa-circle-question text-blue-400 mr-2"></i>Confirm Action</h2>
-        <p id="confirm-msg" class="text-sm text-slate-300 mb-6">Are you sure?</p>
-        <div class="flex gap-3">
-          <button onclick="closeConfirmModal()" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg text-sm transition">Cancel</button>
-          <button id="btn-confirm-yes" class="w-1/2 bg-green-600 hover:bg-green-500 text-white font-bold py-3 rounded-lg text-sm transition">Yes, Proceed</button>
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-[80] hidden flex items-center justify-center px-4">
+      <div class="bg-white rounded-[24px] p-5 border border-slate-200 w-full max-w-sm shadow-2xl">
+        <h2 class="text-base font-extrabold text-slate-900 mb-2 flex items-center gap-2"><i class="fa-solid fa-circle-question text-[#0F3D3E]"></i> Confirm Action</h2>
+        <div id="confirm-msg" class="text-sm text-slate-600 mb-5">Are you sure?</div>
+        <div class="flex gap-2.5">
+          <button onclick="closeConfirmModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">Cancel</button>
+          <button id="btn-confirm-yes" class="w-1/2 swiss-btn-primary font-bold py-2.5 rounded-xl text-sm">Proceed</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- FULLSCREEN PHOTO LIGHTBOX -->
-  <div id="photo-lightbox-modal" class="fixed inset-0 z-[250] bg-black/95 backdrop-blur-md hidden flex-col items-center justify-center p-4">
-    <button onclick="closeLightbox()" class="absolute top-6 right-6 text-slate-400 hover:text-white transition z-50 bg-slate-800/50 w-10 h-10 rounded-full flex items-center justify-center border border-slate-700">
-      <i class="fa-solid fa-xmark text-xl"></i>
+  <div id="photo-lightbox-modal" class="fixed inset-0 z-[250] bg-slate-950/95 backdrop-blur-md hidden flex-col items-center justify-center p-4">
+    <button onclick="closeLightbox()" class="absolute top-6 right-6 text-slate-300 hover:text-white transition z-50 bg-white/10 w-10 h-10 rounded-full flex items-center justify-center">
+      <i class="fa-solid fa-xmark text-lg"></i>
     </button>
     <div class="relative w-full max-w-lg flex items-center justify-center mt-4">
-      <img id="lightbox-img" src="" class="max-h-[75vh] w-auto object-contain shadow-2xl rounded-lg relative z-10 border border-slate-700/50" alt="Expanded Photo">
-      <button onclick="changeLightboxImage(-1)" class="absolute -left-2 top-1/2 transform -translate-y-1/2 text-white bg-slate-800/80 hover:bg-slate-700 p-4 rounded-full backdrop-blur-md transition shadow-lg z-50 border border-slate-600">
+      <img id="lightbox-img" src="" class="max-h-[75vh] w-auto object-contain shadow-2xl rounded-xl relative z-10" alt="Expanded Photo">
+      <button onclick="changeLightboxImage(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 text-white bg-black/50 hover:bg-black/75 w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md transition z-50">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <button onclick="changeLightboxImage(1)" class="absolute -right-2 top-1/2 transform -translate-y-1/2 text-white bg-slate-800/80 hover:bg-slate-700 p-4 rounded-full backdrop-blur-md transition shadow-lg z-50 border border-slate-600">
+      <button onclick="changeLightboxImage(1)" class="absolute right-2 top-1/2 -translate-y-1/2 text-white bg-black/50 hover:bg-black/75 w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md transition z-50">
         <i class="fa-solid fa-chevron-right"></i>
       </button>
     </div>
-    <p id="lightbox-caption" class="text-white mt-6 text-sm font-bold tracking-wider uppercase bg-slate-900/50 px-4 py-2 rounded-lg border border-slate-700"></p>
+    <p id="lightbox-caption" class="text-white mt-5 text-xs font-bold tracking-wider uppercase bg-white/10 px-4 py-2 rounded-full"></p>
   </div>
 
-  <!-- FULL SCREEN LOADING OVERLAY -->
-  <div id="global-loading-screen" class="fixed inset-0 z-[200] backdrop-blur-md bg-slate-900/80 flex flex-col items-center justify-center transition-opacity duration-300 hidden">
-    <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 shadow-2xl flex flex-col items-center">
-      <i class="fa-solid fa-circle-notch fa-spin text-5xl text-blue-500 mb-4"></i>
-      <h2 class="text-xl font-bold text-white mb-2">Syncing Database</h2>
-      <p class="text-sm text-slate-400">Please wait while we fetch the latest data...</p>
+  <!-- LOADING OVERLAY -->
+  <div id="global-loading-screen" class="fixed inset-0 z-[200] backdrop-blur-xs bg-slate-900/25 flex flex-col items-center justify-center hidden">
+    <div class="bg-white px-7 py-6 rounded-[24px] border border-slate-200 shadow-2xl flex flex-col items-center">
+      <i class="fa-solid fa-circle-notch fa-spin text-3xl text-[#0F3D3E] mb-3"></i>
+      <h2 class="text-sm font-extrabold text-slate-900">Syncing Fellowship Data</h2>
+      <p class="text-xs text-slate-400 mt-0.5">Just a moment...</p>
     </div>
   </div>
 
-  <!-- FATAL SYNC ERROR MODAL -->
-  <div id="sync-error-modal" class="fixed inset-0 z-[210] hidden backdrop-blur-md bg-slate-900/90 flex flex-col items-center justify-center px-4">
-    <div class="bg-slate-800 rounded-xl p-6 border border-red-700 w-full max-w-sm shadow-2xl text-center">
-      <div class="bg-red-900/40 p-4 rounded-full text-red-400 text-4xl w-20 h-20 flex items-center justify-center mx-auto mb-4">
+  <!-- SYNC ERROR MODAL -->
+  <div id="sync-error-modal" class="fixed inset-0 z-[210] hidden backdrop-blur-xs bg-slate-900/50 flex flex-col items-center justify-center px-4">
+    <div class="bg-white rounded-[24px] p-6 border border-red-200 w-full max-w-sm shadow-2xl text-center">
+      <div class="bg-red-50 text-red-600 text-2xl w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3">
         <i class="fa-solid fa-satellite-dish"></i>
       </div>
-      <h2 class="text-xl font-bold text-white mb-2">Connection Error</h2>
-      <p id="sync-error-msg" class="text-sm text-slate-300 mb-6 font-bold">The database is taking too long to respond.</p>
-      <button onclick="location.reload()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-lg text-sm transition shadow-lg flex justify-center items-center gap-2">
+      <h2 class="text-lg font-extrabold text-slate-900 mb-1.5">Connection Error</h2>
+      <p id="sync-error-msg" class="text-xs text-slate-500 mb-5">The database is taking too long to respond.</p>
+      <button onclick="location.reload()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm transition flex justify-center items-center gap-2">
         <i class="fa-solid fa-rotate-right"></i> Refresh App
       </button>
     </div>
   </div>
 
   <!-- WEBCAM MODAL -->
-  <div id="webcam-modal" class="fixed inset-0 bg-slate-900 z-[100] hidden flex-col items-center justify-center p-4">
-    <h2 class="text-white text-lg font-bold mb-4">Take a Photo</h2>
-    <video id="webcam-video" class="w-full max-w-sm rounded-xl bg-black mb-6 shadow-2xl border border-slate-700" playsinline autoplay></video>
-    <div class="flex gap-4 w-full max-w-sm">
-      <button onclick="stopWebcam()" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg transition">Cancel</button>
-      <button onclick="captureWebcam()" class="w-1/2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg transition"><i class="fa-solid fa-camera mr-2"></i>Capture</button>
+  <div id="webcam-modal" class="fixed inset-0 bg-slate-950 z-[100] hidden flex-col items-center justify-center p-4">
+    <h2 class="text-white text-base font-bold mb-4">Take a Photo</h2>
+    <video id="webcam-video" class="w-full max-w-sm rounded-2xl bg-black mb-5 shadow-2xl border border-slate-800" playsinline autoplay></video>
+    <div class="flex gap-3 w-full max-w-sm">
+      <button onclick="stopWebcam()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl text-sm transition">Cancel</button>
+      <button onclick="captureWebcam()" class="w-1/2 swiss-btn-primary font-bold py-3 rounded-xl text-sm"><i class="fa-solid fa-camera mr-2"></i>Capture</button>
     </div>
   </div>
 
   <!-- ERROR MODAL -->
-  <div id="error-modal" class="fixed inset-0 bg-black/90 z-[100] hidden flex items-center justify-center px-4">
-    <div class="bg-slate-800 rounded-xl p-6 border border-red-700 w-full max-w-sm shadow-2xl text-center">
-      <div class="bg-red-900/40 p-4 rounded-full text-red-400 text-4xl w-20 h-20 flex items-center justify-center mx-auto mb-4">
+  <div id="error-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[100] hidden flex items-center justify-center px-4">
+    <div class="bg-white rounded-[24px] p-6 border border-red-200 w-full max-w-sm shadow-2xl text-center">
+      <div class="bg-red-50 text-red-600 text-2xl w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3">
         <i class="fa-solid fa-triangle-exclamation"></i>
       </div>
-      <h2 class="text-xl font-bold text-white mb-2">Registration Failed</h2>
-      <p id="error-msg" class="text-sm text-slate-300 mb-6 font-bold"></p>
-      <button onclick="document.getElementById('error-modal').classList.add('hidden')" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-lg text-sm transition shadow-lg">Close</button>
+      <h2 class="text-lg font-extrabold text-slate-900 mb-1.5">Action Failed</h2>
+      <p id="error-msg" class="text-xs text-slate-600 mb-5"></p>
+      <button onclick="document.getElementById('error-modal').classList.add('hidden')" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm transition">Close</button>
     </div>
   </div>
 
   <!-- SIGN-UP MODAL -->
-  <div id="signup-modal" class="fixed inset-0 bg-black/90 z-[110] hidden flex items-center justify-center px-4">
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
-      <h2 class="text-xl font-bold text-white mb-2">Create Account</h2>
-      <p class="text-xs text-slate-400 mb-4">Register for the directory and create your login.</p>
-      <label class="block text-xs font-bold text-slate-400 mb-1">Full Name</label>
-      <input type="text" id="reg-name" placeholder="First and Last Name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white mb-3 focus:outline-none focus:border-blue-500">
-      <label class="block text-xs font-bold text-slate-400 mb-1">Email Address</label>
-      <input type="email" id="reg-email" placeholder="example@email.com" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white mb-3 focus:outline-none focus:border-blue-500">
-      <label class="block text-xs font-bold text-slate-400 mb-1">Member Status</label>
-      <div class="grid grid-cols-2 gap-2 mb-4">
-        <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg p-3 cursor-pointer hover:border-blue-500 transition">
-          <input type="radio" name="reg-member-status" value="OLD" class="w-4 h-4 text-blue-600 bg-slate-800 border-slate-600">
-          <span class="text-xs font-bold text-slate-300">Old Member</span>
+  <div id="signup-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[110] hidden flex items-center justify-center px-4">
+    <div class="bg-white rounded-[24px] p-6 border border-slate-200 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-extrabold text-slate-900 mb-1">Create Account</h2>
+      <p class="text-xs text-slate-500 mb-4">Register for the fellowship directory and login.</p>
+      <label class="block text-[11px] font-bold text-slate-500 mb-1">Full Name</label>
+      <input type="text" id="reg-name" placeholder="First and Last Name" class="swiss-input w-full px-3 py-2 text-sm mb-3">
+      <label class="block text-[11px] font-bold text-slate-500 mb-1">Email Address</label>
+      <input type="email" id="reg-email" placeholder="example@email.com" class="swiss-input w-full px-3 py-2 text-sm mb-3">
+      <label class="block text-[11px] font-bold text-slate-500 mb-1">Member Status</label>
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <label class="flex items-center gap-2 bg-[#F8FAFC] border border-slate-200 rounded-xl p-2.5 cursor-pointer hover:border-[#0F3D3E]">
+          <input type="radio" name="reg-member-status" value="OLD" class="w-4 h-4 accent-[#0F3D3E]">
+          <span class="text-xs font-bold text-slate-700">Old Member</span>
         </label>
-        <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg p-3 cursor-pointer hover:border-blue-500 transition">
-          <input type="radio" name="reg-member-status" value="NEW" class="w-4 h-4 text-blue-600 bg-slate-800 border-slate-600">
-          <span class="text-xs font-bold text-slate-300">New Member</span>
+        <label class="flex items-center gap-2 bg-[#F8FAFC] border border-slate-200 rounded-xl p-2.5 cursor-pointer hover:border-[#0F3D3E]">
+          <input type="radio" name="reg-member-status" value="NEW" class="w-4 h-4 accent-[#0F3D3E]">
+          <span class="text-xs font-bold text-slate-700">New Member</span>
         </label>
       </div>
-      <label class="block text-xs font-bold text-slate-400 mb-1">Create Password</label>
+      <label class="block text-[11px] font-bold text-slate-500 mb-1">Create Password</label>
       <div class="relative mb-4">
-        <input type="password" id="reg-password" placeholder="Min 6 characters" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 pr-10">
-        <button onclick="togglePassword('reg-password', 'reg-eye-icon')" class="absolute right-3 top-2.5 text-slate-400 hover:text-white transition">
+        <input type="password" id="reg-password" placeholder="Min 6 characters" class="swiss-input w-full px-3 py-2 text-sm pr-10">
+        <button onclick="togglePassword('reg-password', 'reg-eye-icon')" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 transition">
           <i id="reg-eye-icon" class="fa-solid fa-eye"></i>
         </button>
       </div>
-      <p id="reg-error" class="text-red-400 text-xs mb-4 hidden font-bold"></p>
-      <div class="flex gap-3">
-        <button onclick="document.getElementById('signup-modal').classList.add('hidden')" class="w-1/3 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg text-sm transition">Cancel</button>
-        <button onclick="processRegistration()" class="w-2/3 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg text-sm transition shadow-lg">Register</button>
+      <p id="reg-error" class="text-red-600 text-xs mb-3 hidden font-semibold"></p>
+      <div class="flex gap-2.5">
+        <button onclick="document.getElementById('signup-modal').classList.add('hidden')" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">Cancel</button>
+        <button onclick="processRegistration()" class="w-2/3 swiss-btn-primary font-bold py-2.5 rounded-xl text-sm">Register</button>
       </div>
     </div>
   </div>
 
   <!-- MY PROFILE MODAL -->
-  <div id="my-profile-modal" class="fixed inset-0 bg-black/90 z-[120] hidden flex items-center justify-center px-4">
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 w-full max-w-sm shadow-2xl relative">
-      <button onclick="document.getElementById('my-profile-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-white transition">
-        <i class="fa-solid fa-xmark text-xl"></i>
+  <div id="my-profile-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[120] hidden flex items-center justify-center px-4">
+    <div class="bg-white rounded-[24px] p-6 border border-slate-200 w-full max-w-sm shadow-2xl relative">
+      <button onclick="document.getElementById('my-profile-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition">
+        <i class="fa-solid fa-xmark text-lg"></i>
       </button>
-      <h2 class="text-xl font-bold text-white mb-4 text-center">My Profile</h2>
+      <h2 class="text-base font-extrabold text-slate-900 mb-4 text-center">My Profile</h2>
       <div class="flex justify-center mb-4">
-        <img id="my-profile-avatar" src="" class="w-24 h-24 rounded-full border-4 border-slate-600 object-cover shadow-lg bg-slate-700" alt="Avatar">
+        <img id="my-profile-avatar" src="" class="w-20 h-20 rounded-full border-2 border-slate-200 object-cover bg-slate-100" alt="Avatar">
       </div>
-      <div class="bg-slate-900 rounded-lg p-4 border border-slate-700 mb-4 space-y-2">
+      <div class="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 mb-3 space-y-2.5">
         <div>
-          <span class="text-[10px] uppercase font-bold text-slate-500">Name</span>
-          <p id="my-profile-name" class="text-sm font-bold text-white">Loading...</p>
+          <span class="text-[10px] uppercase font-bold text-slate-400">Name</span>
+          <p id="my-profile-name" class="text-sm font-bold text-slate-900">Loading...</p>
         </div>
         <div>
-          <span class="text-[10px] uppercase font-bold text-slate-500">Email</span>
-          <p id="my-profile-email" class="text-sm text-slate-300">Loading...</p>
+          <span class="text-[10px] uppercase font-bold text-slate-400">Email</span>
+          <p id="my-profile-email" class="text-xs text-slate-600">Loading...</p>
         </div>
-        <div class="flex justify-between">
+        <div class="flex justify-between pt-1">
           <div>
-            <span class="text-[10px] uppercase font-bold text-slate-500">Phone</span>
-            <p id="my-profile-phone" class="text-sm text-slate-300">Loading...</p>
+            <span class="text-[10px] uppercase font-bold text-slate-400">Phone</span>
+            <p id="my-profile-phone" class="text-xs text-slate-700 font-medium">Loading...</p>
           </div>
-          <div>
-            <span class="text-[10px] uppercase font-bold text-slate-500">City</span>
-            <p id="my-profile-city" class="text-sm text-slate-300">Loading...</p>
+          <div class="text-right">
+            <span class="text-[10px] uppercase font-bold text-slate-400">City</span>
+            <p id="my-profile-city" class="text-xs text-slate-700 font-medium">Loading...</p>
           </div>
         </div>
       </div>
-      <div class="bg-green-900/30 rounded-lg p-4 border border-green-800 mb-6 text-center shadow-inner">
-        <span class="text-[10px] uppercase font-bold text-green-400">Total Contributions</span>
-        <p id="my-profile-total-paid" class="text-2xl font-black text-white mt-1">0 CZK</p>
+      <div class="bg-[#E6F0F0] rounded-2xl p-3.5 border border-[#0F3D3E]/15 mb-5 text-center">
+        <span class="text-[10px] uppercase font-bold tracking-wider text-[#0F3D3E]">Total Contributions</span>
+        <p id="my-profile-total-paid" class="text-xl font-extrabold text-[#0F3D3E] mt-0.5">0 CZK</p>
       </div>
-      <button onclick="logOut()" class="w-full text-red-400 hover:text-white text-sm font-bold bg-red-900/60 hover:bg-red-600 py-3 rounded-lg border border-red-800 shadow transition flex items-center justify-center gap-2">
-        Logout <i class="fa-solid fa-right-from-bracket"></i>
+      <button onclick="logOut()" class="w-full text-red-600 hover:text-white text-sm font-bold bg-red-50 hover:bg-red-600 py-3 rounded-xl border border-red-200 transition flex items-center justify-center gap-2">
+        Sign Out <i class="fa-solid fa-right-from-bracket"></i>
       </button>
     </div>
   </div>
 
   <!-- COORDINATOR EMAIL MODAL -->
-  <div id="coord-email-modal" class="fixed inset-0 bg-black/90 z-[120] hidden flex items-center justify-center px-4">
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 w-full max-w-sm shadow-2xl relative">
-      <h2 class="text-xl font-bold text-white mb-1">Email Team</h2>
-      <p id="coord-email-target-text" class="text-xs text-blue-400 mb-4 font-bold">Sending to...</p>
+  <div id="coord-email-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[120] hidden flex items-center justify-center px-4">
+    <div class="bg-white rounded-[24px] p-5 border border-slate-200 w-full max-w-sm shadow-2xl relative">
+      <h2 class="text-lg font-extrabold text-slate-900 mb-0.5">Email Team</h2>
+      <p id="coord-email-target-text" class="text-xs text-[#0F3D3E] mb-4 font-semibold">Sending to...</p>
       <input type="hidden" id="coord-email-group-name">
       <input type="hidden" id="coord-email-group-type">
-      <label class="block text-xs font-bold text-slate-400 mb-1">Subject</label>
-      <input type="text" id="coord-email-subject" placeholder="Important Update" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 mb-3">
-      <label class="block text-xs font-bold text-slate-400 mb-1">Message</label>
-      <textarea id="coord-email-message" rows="5" placeholder="Type your message here..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 mb-4"></textarea>
-      <div class="flex gap-3">
-        <button onclick="document.getElementById('coord-email-modal').classList.add('hidden')" class="w-1/3 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg text-sm transition">Cancel</button>
-        <button onclick="sendCoordinatorEmail()" class="w-2/3 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg text-sm transition flex justify-center items-center gap-2"><i class="fa-solid fa-paper-plane"></i> Send</button>
+      <label class="block text-[11px] font-bold text-slate-500 mb-1">Subject</label>
+      <input type="text" id="coord-email-subject" placeholder="Important Update" class="swiss-input w-full px-3 py-2 text-sm mb-3">
+      <label class="block text-[11px] font-bold text-slate-500 mb-1">Message</label>
+      <textarea id="coord-email-message" rows="5" placeholder="Type your message here..." class="swiss-input w-full px-3 py-2 text-sm mb-4"></textarea>
+      <div class="flex gap-2.5">
+        <button onclick="document.getElementById('coord-email-modal').classList.add('hidden')" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">Cancel</button>
+        <button onclick="sendCoordinatorEmail()" class="w-2/3 swiss-btn-primary font-bold py-2.5 rounded-xl text-sm flex justify-center items-center gap-2"><i class="fa-solid fa-paper-plane"></i> Send</button>
       </div>
     </div>
   </div>
@@ -1011,4 +838,3 @@
   <script src="js/communications.js"></script>
 </body>
 </html>
-
