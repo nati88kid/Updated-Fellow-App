@@ -1,131 +1,228 @@
 // ==========================================
-// 1. DASHBOARD HERO CAROUSEL (UPCOMING PROGRAMS)
+// 1. SOFT SWISS HOME: 7-DAY CALENDAR & SPOTLIGHT
 // ==========================================
-function renderUpcomingWidget() {
-  document.querySelectorAll('.tab-content').forEach(tab => {
-    tab.childNodes.forEach(node => {
-      if (node.nodeType === 3 && node.nodeValue.trim() === '>') {
-        node.nodeValue = '';
-      }
-    });
-    const welcomeBox = tab.querySelector('.bg-slate-800.text-center.mb-6');
-    if (welcomeBox && welcomeBox.innerText.includes('Welcome')) {
-      welcomeBox.style.display = 'none';
-    }
-  });
+let selectedCalendarKey = null;
 
+function toDateKey(val) {
+  if (!val) return "";
+  if (val instanceof Date) {
+    return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+  }
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.substring(0, 10);
+  const d = new Date(s);
+  if (isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function cleanTimeStr(val) {
+  const s = String(val || "").trim();
+  if (!s) return "";
+  if (s.includes('T')) {
+    const parts = s.split('T')[1].split(':');
+    return `${parts[0]}:${parts[1]}`;
+  }
+  return s.substring(0, 5);
+}
+
+function getGreetingText() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+function selectCalendarDay(dateKey) {
+  selectedCalendarKey = dateKey;
+  renderUpcomingWidget();
+}
+
+function renderUpcomingWidget() {
   const widgets = document.querySelectorAll('.upcoming-events-widget');
   if (widgets.length === 0) return;
 
-  let firstName = "Member";
+  // User first name
+  let firstName = "Friend";
   if (window.isGuestMode) {
     firstName = "Guest";
   } else if (currentUserEmail) {
-    const myProfile = appData.members.find(m => String(m.Email).trim().toLowerCase() === currentUserEmail.trim().toLowerCase());
-    if (myProfile) firstName = String(myProfile.FullName).split(' ')[0];
+    const myProfile = appData.members.find(
+      m => String(m.Email).trim().toLowerCase() === currentUserEmail.trim().toLowerCase()
+    );
+    if (myProfile && myProfile.FullName) {
+      firstName = String(myProfile.FullName).trim().split(' ')[0];
+    }
   }
 
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
+  // Build 7-day strip starting from today
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayKey = toDateKey(today);
 
-  const nextWeeks = new Date(now);
-  nextWeeks.setDate(now.getDate() + 14);
+  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const monthFull = today.toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
-  const upcoming = (appData.programs || []).filter(p => {
-    const pDate = new Date(p.Date);
-    pDate.setHours(0, 0, 0, 0);
-    return pDate >= now && pDate <= nextWeeks;
-  }).sort((a, b) => new Date(a.Date) - new Date(b.Date));
+  const stripDays = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    stripDays.push({
+      key: toDateKey(d),
+      dayLabel: dayNames[d.getDay()],
+      dayNum: d.getDate(),
+      isToday: i === 0
+    });
+  }
 
-  let widgetHTML = `
-    <div class="mb-4 mt-2 px-1">
-      <h2 class="text-2xl font-black text-white tracking-tight">Hi, ${firstName}! <span class="text-xl inline-block origin-bottom-right hover:animate-bounce cursor-pointer">👋</span></h2>
-      <p class="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-wider">Upcoming Programs</p>
+  // Filter upcoming programs (today onward)
+  const upcoming = (appData.programs || [])
+    .filter(p => {
+      const k = toDateKey(p.Date);
+      return k && k >= todayKey;
+    })
+    .sort((a, b) => toDateKey(a.Date).localeCompare(toDateKey(b.Date)));
+
+  // Map programs by date key
+  const eventsByDate = {};
+  upcoming.forEach(p => {
+    const k = toDateKey(p.Date);
+    if (!eventsByDate[k]) eventsByDate[k] = [];
+    eventsByDate[k].push(p);
+  });
+
+  // Default selection: first day in the 7-day strip that has an event, else today
+  const stripKeys = stripDays.map(d => d.key);
+  if (!selectedCalendarKey || !stripKeys.includes(selectedCalendarKey)) {
+    const firstEventDay = stripDays.find(d => eventsByDate[d.key]);
+    selectedCalendarKey = firstEventDay ? firstEventDay.key : todayKey;
+  }
+
+  const selectedEvents = eventsByDate[selectedCalendarKey] || [];
+  const nextOverall = upcoming.length > 0 ? upcoming[0] : null;
+
+  // 1. Clean Greeting Header
+  let html = `
+    <div class="mb-5">
+      <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">${monthFull}</p>
+      <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">${getGreetingText()}, ${firstName}</h2>
     </div>
   `;
 
-  if (upcoming.length === 0) {
-    widgetHTML += `
-      <div class="bg-slate-800/50 rounded-3xl p-6 border border-slate-700 border-dashed text-center mb-6 shadow-inner">
-        <div class="bg-slate-800 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-500 shadow-md"><i class="fa-solid fa-calendar-xmark text-xl"></i></div>
-        <p class="text-sm font-bold text-slate-300">No events scheduled</p>
-        <p class="text-xs text-slate-500 mt-1">Check back later for updates.</p>
-      </div>
+  // 2. Interactive 7-Day Calendar Strip
+  html += `
+    <div class="swiss-card p-3 mb-5">
+      <div class="grid grid-cols-7 gap-1">
+  `;
+  stripDays.forEach(d => {
+    const isSelected = d.key === selectedCalendarKey;
+    const hasEvent = Boolean(eventsByDate[d.key]);
+    const btnClasses = isSelected
+      ? "bg-[#0F3D3E] text-white shadow-sm"
+      : "bg-transparent text-slate-700 hover:bg-slate-100";
+    const labelColor = isSelected ? "text-teal-200" : "text-slate-400";
+    const dotColor = isSelected ? "bg-teal-300" : "bg-[#0F3D3E]";
+
+    html += `
+      <button onclick="selectCalendarDay('${d.key}')" class="flex flex-col items-center justify-center py-2.5 rounded-2xl transition ${btnClasses}">
+        <span class="text-[10px] font-bold uppercase ${labelColor}">${d.dayLabel}</span>
+        <span class="text-sm font-extrabold mt-0.5 leading-none">${d.dayNum}</span>
+        <span class="w-1.5 h-1.5 rounded-full mt-1.5 ${hasEvent ? dotColor : 'bg-transparent'}"></span>
+      </button>
     `;
-  } else {
-    widgetHTML += `<div class="flex overflow-x-auto gap-5 pb-6 snap-x snap-mandatory poster-scroll">`;
+  });
+  html += `
+      </div>
+    </div>
+  `;
 
-    const themes = [
-      { bg: "from-blue-700 to-slate-900", border: "border-blue-500/50", icon: "fa-church" },
-      { bg: "from-purple-700 to-slate-900", border: "border-purple-500/50", icon: "fa-hands-praying" },
-      { bg: "from-teal-700 to-slate-900", border: "border-teal-500/50", icon: "fa-users-rays" },
-      { bg: "from-orange-700 to-slate-900", border: "border-orange-500/50", icon: "fa-fire-flame-curved" }
-    ];
+  // 3. Spotlight Event Card
+  if (selectedEvents.length > 0) {
+    selectedEvents.forEach(ev => {
+      const startStr = cleanTimeStr(ev.StartTime);
+      const endStr = cleanTimeStr(ev.EndTime);
+      const timeRange = endStr ? `${startStr} – ${endStr}` : startStr;
 
-    upcoming.forEach((p, index) => {
-      const theme = themes[index % themes.length];
+      let locBadge = "fa-location-dot";
+      if (ev.Location === "Online") locBadge = "fa-globe";
+      else if (ev.Location === "Brno") locBadge = "fa-map-pin";
 
-      let cleanTime = String(p.StartTime);
-      if (cleanTime.includes('T')) {
-        const timeParts = cleanTime.split('T')[1].split(':');
-        cleanTime = timeParts[0] + ':' + timeParts[1];
-      }
+      let subtitle = "Weekly Gathering";
+      if (String(ev.Type).includes("Prayer")) subtitle = "United Prayer Session";
+      else if (String(ev.Type).includes("Special")) subtitle = "Special Fellowship Event";
+      else if (String(ev.Type).includes("Saturday")) subtitle = "Monthly Gathering";
 
-      let locIcon = "fa-location-dot text-red-400";
-      if (p.Location === 'Online') locIcon = "fa-globe text-blue-400";
-      else if (p.Location === 'Brno') locIcon = "fa-map-pin text-orange-400";
-
-      let titleText = 'Fellowship Time';
-      if (String(p.Type).includes('Prayer')) titleText = 'Join us in Prayer';
-      else if (String(p.Type).includes('Special')) titleText = 'Special Event';
-
-      const dObj = new Date(p.Date);
-      const monthStr = dObj.toLocaleString('en-US', { month: 'short' }).toUpperCase();
-      const dayStr = String(dObj.getDate()).padStart(2, '0');
-
-      widgetHTML += `
-        <div class="w-[220px] h-[300px] snap-center rounded-2xl relative overflow-hidden shadow-[0_10px_25px_rgba(0,0,0,0.6)] shrink-0 bg-gradient-to-b ${theme.bg} border ${theme.border} flex flex-col group cursor-pointer hover:scale-[1.02] transition-transform">
-          <div class="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none">
-            <i class="fa-solid ${theme.icon} text-9xl text-white"></i>
+      html += `
+        <div class="bg-[#0F3D3E] text-white rounded-[22px] p-5 shadow-md mb-4 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-bold uppercase tracking-widest bg-white/15 text-teal-100 px-2.5 py-1 rounded-full">${subtitle}</span>
+            <span class="text-xs font-semibold text-teal-200">${formatCustomDate(ev.Date)}</span>
           </div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none"></div>
-
-          <div class="absolute -top-1 -right-1 z-50">
-            <div class="relative flex items-center justify-center w-16 h-16">
-              <i class="fa-solid fa-burst absolute text-orange-500 text-6xl animate-ping opacity-60"></i>
-              <i class="fa-solid fa-fire absolute text-red-600 text-4xl animate-pulse opacity-80"></i>
-              <span class="relative z-10 bg-gradient-to-br from-red-600 to-yellow-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-2xl border border-yellow-300 animate-pulse">NEW</span>
-            </div>
-          </div>
-
-          <div class="relative z-10 bg-black/40 backdrop-blur-md w-16 h-16 rounded-br-2xl border-b border-r border-white/20 flex flex-col items-center justify-center shadow-lg">
-            <span class="text-[10px] font-bold text-white/70">${monthStr}</span>
-            <span class="text-xl font-black text-white leading-none">${dayStr}</span>
-          </div>
-
-          <div class="flex-grow relative z-10"></div>
-
-          <div class="relative z-10 p-4 pt-0">
-            <span class="bg-white/20 text-white text-[9px] font-black uppercase px-2 py-1 rounded backdrop-blur-md mb-2 inline-block shadow-sm border border-white/20">${p.Type}</span>
-            <h4 class="text-xl font-black text-white mb-2 leading-tight drop-shadow-lg">${titleText}</h4>
-            <div class="flex items-center gap-2 mt-1">
-              <p class="text-sm font-bold text-white/90"><i class="fa-solid fa-clock text-white/50 w-4"></i> ${cleanTime}</p>
-            </div>
-            <div class="flex items-center gap-2 mt-1">
-              <p class="text-sm font-bold text-white/90"><i class="fa-solid ${locIcon} w-4"></i> ${p.Location}</p>
-            </div>
+          <h3 class="text-xl font-extrabold tracking-tight leading-snug mb-4">${ev.Type}</h3>
+          <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-teal-50/90 pt-3 border-t border-white/15">
+            <span class="flex items-center gap-1.5"><i class="fa-regular fa-clock text-teal-300"></i> ${timeRange || "TBA"}</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid ${locBadge} text-teal-300"></i> ${ev.Location || "Prague"}</span>
           </div>
         </div>
       `;
     });
-    widgetHTML += `</div>`;
+  } else {
+    html += `
+      <div class="swiss-card p-5 mb-4 text-center">
+        <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+          <i class="fa-regular fa-calendar text-base"></i>
+        </div>
+        <p class="text-sm font-bold text-slate-800">No gathering on ${formatCustomDate(selectedCalendarKey)}</p>
+        <p class="text-xs text-slate-500 mt-0.5">${nextOverall ? `Next up: ${nextOverall.Type} on ${formatCustomDate(nextOverall.Date)}` : "Check back soon for upcoming schedules."}</p>
+        ${nextOverall && stripKeys.includes(toDateKey(nextOverall.Date)) ? `
+          <button onclick="selectCalendarDay('${toDateKey(nextOverall.Date)}')" class="mt-3 text-xs font-bold text-[#0F3D3E] bg-[#E6F0F0] hover:bg-[#d5e7e7] px-3.5 py-1.5 rounded-full transition">
+            Jump to Next Gathering <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+          </button>
+        ` : ''}
+      </div>
+    `;
   }
 
-  widgets.forEach(w => w.innerHTML = widgetHTML);
+  // 4. Compact Upcoming List (next events beyond selected day)
+  const otherUpcoming = upcoming.filter(p => toDateKey(p.Date) !== selectedCalendarKey).slice(0, 3);
+  if (otherUpcoming.length > 0) {
+    html += `
+      <div class="mb-6">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-1">Coming Up Next</p>
+        <div class="space-y-2">
+    `;
+    otherUpcoming.forEach(p => {
+      const pKey = toDateKey(p.Date);
+      const inStrip = stripKeys.includes(pKey);
+      const clickAttr = inStrip ? `onclick="selectCalendarDay('${pKey}')"` : '';
+      const cursorClass = inStrip ? 'cursor-pointer hover:border-[#0F3D3E]/40' : '';
+      const dObj = new Date(pKey + "T00:00:00");
+      const mShort = dObj.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+      const dNum = String(dObj.getDate()).padStart(2, '0');
+
+      html += `
+        <div ${clickAttr} class="swiss-card p-3 flex items-center gap-3.5 transition ${cursorClass}">
+          <div class="w-11 h-11 rounded-xl bg-[#E6F0F0] text-[#0F3D3E] flex flex-col items-center justify-center shrink-0">
+            <span class="text-[9px] font-bold leading-none">${mShort}</span>
+            <span class="text-sm font-extrabold leading-tight">${dNum}</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-bold text-slate-900 truncate">${p.Type}</p>
+            <p class="text-xs text-slate-500 mt-0.5">${cleanTimeStr(p.StartTime)} &bull; ${p.Location}</p>
+          </div>
+        </div>
+      `;
+    });
+    html += `
+        </div>
+      </div>
+    `;
+  }
+
+  widgets.forEach(w => w.innerHTML = html);
 }
 
 // ==========================================
-// 2. PROGRAM MANAGER (ADMIN SCHEDULER)
+// 2. ADMIN SCHEDULE MANAGER
 // ==========================================
 let activeProgramRoles = [];
 
@@ -141,48 +238,40 @@ function renderProgramsTab() {
   if (!list) return;
   list.innerHTML = "";
 
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-
-  const futurePrograms = (appData.programs || []).filter(p => {
-    const pDate = new Date(p.Date);
-    pDate.setHours(0, 0, 0, 0);
-    return pDate >= now;
-  });
+  const todayKey = toDateKey(new Date());
+  const futurePrograms = (appData.programs || []).filter(p => toDateKey(p.Date) >= todayKey);
 
   if (futurePrograms.length === 0) {
-    list.innerHTML = '<p class="text-sm text-slate-500 italic text-center py-6">No upcoming programs scheduled.</p>';
+    list.innerHTML = '<div class="swiss-card p-6 text-center text-sm text-slate-500">No upcoming programs scheduled.</div>';
     return;
   }
 
-  const sortedProgs = [...futurePrograms].sort((a, b) => new Date(a.Date) - new Date(b.Date));
+  const sortedProgs = [...futurePrograms].sort((a, b) => toDateKey(a.Date).localeCompare(toDateKey(b.Date)));
 
   sortedProgs.forEach(p => {
     const rolesObj = p.Assignments ? JSON.parse(p.Assignments) : [];
-    const rolesHTML = rolesObj.map(r => `<span class="bg-slate-700 text-[10px] px-2 py-0.5 rounded mr-1">${r.role}: ${r.name}</span>`).join("");
+    const rolesHTML = rolesObj.length > 0
+      ? rolesObj.map(r => `<span class="bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">${r.role}: ${r.name}</span>`).join("")
+      : `<span class="text-xs text-slate-400 italic">No roles assigned yet</span>`;
+
     const safeId = String(p.EventID).replace(/'/g, "\\'");
-
-    let icon = "fa-location-dot text-red-400";
-    if (p.Location === 'Online') icon = "fa-globe text-blue-400";
-    if (p.Location === 'Brno') icon = "fa-map-pin text-orange-400";
-
-    let cleanTime = String(p.StartTime);
-    if (cleanTime.includes('T')) {
-      const timeParts = cleanTime.split('T')[1].split(':');
-      cleanTime = timeParts[0] + ':' + timeParts[1];
-    }
+    let icon = "fa-location-dot text-[#0F3D3E]";
+    if (p.Location === 'Online') icon = "fa-globe text-blue-600";
+    if (p.Location === 'Brno') icon = "fa-map-pin text-amber-600";
 
     list.innerHTML += `
-    <div onclick="openProgramModal('${safeId}')" class="bg-slate-800 rounded-xl p-4 border border-slate-700 cursor-pointer hover:border-purple-400 transition shadow mb-3">
-      <div class="flex justify-between items-start mb-2">
-        <div>
-          <h3 class="font-bold text-white text-md">${p.Type}</h3>
-          <p class="text-xs text-slate-400 mt-1"><i class="fa-solid ${icon} mr-1"></i>${p.Location} &bull; ${formatCustomDate(p.Date)} (${cleanTime})</p>
+      <div onclick="openProgramModal('${safeId}')" class="swiss-card p-4 cursor-pointer hover:border-[#0F3D3E]/40 transition mb-3">
+        <div class="flex justify-between items-start mb-2.5">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">${p.Type}</h3>
+            <p class="text-xs text-slate-500 mt-1"><i class="fa-solid ${icon} mr-1"></i>${p.Location} &bull; ${formatCustomDate(p.Date)} (${cleanTimeStr(p.StartTime)})</p>
+          </div>
+          <div class="w-8 h-8 rounded-xl bg-[#E6F0F0] text-[#0F3D3E] flex items-center justify-center text-xs shrink-0">
+            <i class="fa-solid fa-pen"></i>
+          </div>
         </div>
-        <div class="bg-purple-900/40 text-purple-400 p-2 rounded-lg text-sm"><i class="fa-solid fa-pen"></i></div>
-      </div>
-      <div class="flex flex-wrap gap-y-1 mt-3 border-t border-slate-700/50 pt-2">${rolesHTML}</div>
-    </div>`;
+        <div class="flex flex-wrap gap-1.5 pt-2.5 border-t border-slate-100">${rolesHTML}</div>
+      </div>`;
   });
 }
 
@@ -217,17 +306,12 @@ function openProgramModal(eventId = null) {
     const p = appData.programs.find(x => x.EventID === eventId);
     if (!p) return;
 
-    let cleanStart = String(p.StartTime || "");
-    if (cleanStart.includes('T')) cleanStart = cleanStart.split('T')[1].substring(0, 5);
-    let cleanEnd = String(p.EndTime || "");
-    if (cleanEnd.includes('T')) cleanEnd = cleanEnd.split('T')[1].substring(0, 5);
-
     document.getElementById('prog-event-id').value = p.EventID;
     document.getElementById('prog-type').value = p.Type;
     document.getElementById('prog-location').value = p.Location;
-    document.getElementById('prog-date').value = String(p.Date).split('T')[0];
-    document.getElementById('prog-start').value = cleanStart;
-    document.getElementById('prog-end').value = cleanEnd;
+    document.getElementById('prog-date').value = toDateKey(p.Date);
+    document.getElementById('prog-start').value = cleanTimeStr(p.StartTime);
+    document.getElementById('prog-end').value = cleanTimeStr(p.EndTime);
     activeProgramRoles = p.Assignments ? JSON.parse(p.Assignments) : [];
     document.getElementById('btn-delete-prog').classList.remove('hidden');
     updateProgramRoleSuggestions();
@@ -266,7 +350,7 @@ function filterProgNames() {
     matches.forEach(m => {
       const safeName = String(m.FullName).replace(/'/g, "\\'");
       const safeEmail = String(m.Email || "").replace(/'/g, "\\'");
-      dropdown.innerHTML += `<div onclick="selectProgName('${safeName}', '${safeEmail}')" class="px-3 py-2 text-sm text-white hover:bg-purple-600 cursor-pointer border-b border-slate-600 last:border-0">${m.FullName}</div>`;
+      dropdown.innerHTML += `<div onclick="selectProgName('${safeName}', '${safeEmail}')" class="px-3 py-2.5 text-sm text-slate-800 hover:bg-[#E6F0F0] cursor-pointer border-b border-slate-100 last:border-0">${m.FullName}</div>`;
     });
   } else {
     dropdown.classList.add('hidden');
@@ -313,17 +397,17 @@ function updateProgramRosterUI() {
 
   activeProgramRoles.forEach((r, idx) => {
     list.innerHTML += `
-    <div class="bg-slate-800 border border-slate-700 rounded-lg p-3 flex justify-between items-center">
-      <div>
-        <p class="text-sm font-bold text-slate-300">${r.name}</p>
-        <p class="text-[10px] uppercase font-bold text-purple-400 mt-0.5">${r.role}</p>
-      </div>
-      <button onclick="confirmAction('Remove this person from the event roster?', function(){ removePersonFromProgram(${idx}); })" class="text-slate-500 hover:text-red-400 p-2"><i class="fa-solid fa-trash-can"></i></button>
-    </div>`;
+      <div class="bg-white border border-slate-200 rounded-xl p-3 flex justify-between items-center">
+        <div>
+          <p class="text-sm font-bold text-slate-900">${r.name}</p>
+          <p class="text-[10px] uppercase font-bold text-[#0F3D3E] mt-0.5">${r.role}</p>
+        </div>
+        <button onclick="confirmAction('Remove this person from the event roster?', function(){ removePersonFromProgram(${idx}); })" class="text-slate-400 hover:text-red-500 p-2"><i class="fa-solid fa-trash-can"></i></button>
+      </div>`;
   });
 
   if (activeProgramRoles.length === 0) {
-    list.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-4">No one added to this roster yet.</p>`;
+    list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-4">No one added to this roster yet.</p>`;
   }
   document.getElementById('prog-roster-count').innerText = activeProgramRoles.length;
 }
@@ -345,10 +429,8 @@ async function saveProgramDetails() {
 
   if (!date) return alert("Please select a date for the program.");
 
-  const selectedDate = new Date(date);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (selectedDate < today) {
+  const todayKey = toDateKey(new Date());
+  if (date < todayKey) {
     return alert("You cannot schedule an event in the past. Please select today or a future date.");
   }
 
