@@ -37,14 +37,32 @@ let appData = {
   gallery: []
 };
 
+const SECTION_TITLES = {
+  home: "Fellowship",
+  members: "People",
+  finance: "Treasury",
+  contribution: "Treasury",
+  give: "Treasury",
+  reports: "Treasury",
+  balance: "Treasury",
+  campaigns: "Treasury",
+  groups: "Small Groups",
+  ministries: "Ministries",
+  programs: "Schedule",
+  announcements: "Broadcast",
+  "gallery-manage": "Media & Photos",
+  "coord-manage": "Team Roster",
+  about: "About"
+};
+
 // ==========================================
 // 3. DATE, MODAL & STATUS HELPERS
 // ==========================================
 function formatCustomDate(dateString) {
   const d = new Date(dateString);
   if (isNaN(d.getTime())) return dateString;
-  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  return `${months[d.getMonth()]}-${String(d.getDate()).padStart(2, '0')}-${d.getFullYear()}`;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}, ${d.getFullYear()}`;
 }
 
 function cleanMonthString(val) {
@@ -62,11 +80,12 @@ function formatMonthText(yyyyMM) {
   const [y, m] = safeStr.split('-');
   const d = new Date(parseInt(y), parseInt(m) - 1);
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  return `${months[d.getMonth()]}-${y}`;
+  return `${months[d.getMonth()]} ${y}`;
 }
 
 function closeModal(type) {
-  document.getElementById(`${type}-modal`).classList.add('hidden');
+  const el = document.getElementById(`${type}-modal`);
+  if (el) el.classList.add('hidden');
 }
 
 let pendingAction = null;
@@ -91,11 +110,16 @@ if (confirmYesBtn) {
 }
 
 function setStatus(msg, isError = false, isLoading = false) {
-  const el = document.getElementById('sync-status');
-  if (!el) return;
-  if (isLoading) el.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-blue-400"></i> ${msg}`;
-  else if (isError) el.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-red-400"></i> ${msg}`;
-  else el.innerHTML = `<i class="fa-solid fa-check text-green-400"></i> ${msg}`;
+  const dot = document.getElementById('sync-status-dot');
+  const textEl = document.getElementById('sync-status');
+
+  if (dot) {
+    dot.className = "status-dot " + (isLoading ? "loading" : (isError ? "error" : "synced"));
+    dot.title = msg;
+  }
+  if (textEl) {
+    textEl.innerText = isLoading ? "Syncing..." : (isError ? msg : "Synced");
+  }
 }
 
 // ==========================================
@@ -166,7 +190,6 @@ async function loadAllData() {
 
     appData.members.sort((a, b) => String(a.FullName || "").localeCompare(String(b.FullName || "")));
 
-    // Dynamic Admin assigner based on Role column
     ADMIN_EMAILS = ["ethiochristians.czech@gmail.com"];
     appData.members.forEach(m => {
       if (String(m.Role) === "Admin" && m.Email) {
@@ -175,12 +198,12 @@ async function loadAllData() {
     });
 
     renderAll();
-    applySecurityRules();
+    if (typeof applySecurityRules === 'function') applySecurityRules(false);
 
     if (res.version) setStatus("Synced - " + res.version);
     else setStatus("Synced with Google Sheet");
   } else {
-    setStatus("Sync error, please check connection.", true);
+    setStatus("Sync error", true);
     document.getElementById('sync-error-msg').innerText = res ? res.error : "Network request timed out. Please try again.";
     document.getElementById('sync-error-modal').classList.remove('hidden');
   }
@@ -188,17 +211,17 @@ async function loadAllData() {
 
 function renderAll() {
   try {
-    renderMembersTab();
-    renderPayTab();
-    renderGiveTab();
-    renderReportsTab();
-    renderBalanceTab();
-    renderGroupsTab();
-    renderMinistriesTab();
-    renderProgramsTab();
-    renderGallery();
-    renderCampaignsTab();
-    renderUpcomingWidget();
+    if (typeof renderMembersTab === 'function') renderMembersTab();
+    if (typeof renderPayTab === 'function') renderPayTab();
+    if (typeof renderGiveTab === 'function') renderGiveTab();
+    if (typeof renderReportsTab === 'function') renderReportsTab();
+    if (typeof renderBalanceTab === 'function') renderBalanceTab();
+    if (typeof renderGroupsTab === 'function') renderGroupsTab();
+    if (typeof renderMinistriesTab === 'function') renderMinistriesTab();
+    if (typeof renderProgramsTab === 'function') renderProgramsTab();
+    if (typeof renderGallery === 'function') renderGallery();
+    if (typeof renderCampaignsTab === 'function') renderCampaignsTab();
+    if (typeof renderUpcomingWidget === 'function') renderUpcomingWidget();
   } catch (error) {
     console.error(error);
     setStatus("UI Error: " + error.message, true);
@@ -206,54 +229,94 @@ function renderAll() {
 }
 
 // ==========================================
-// 5. NAVIGATION
+// 5. TOP DROP-DOWN COMMAND MENU & NAVIGATION
 // ==========================================
+function toggleCommandMenu() {
+  const sheet = document.getElementById('command-menu-sheet');
+  const backdrop = document.getElementById('command-menu-backdrop');
+  const chevron = document.getElementById('menu-chevron');
+  if (!sheet || !backdrop) return;
+
+  const isOpen = sheet.classList.contains('open');
+  if (isOpen) {
+    closeCommandMenu();
+  } else {
+    backdrop.classList.remove('hidden');
+    requestAnimationFrame(() => sheet.classList.add('open'));
+    if (chevron) chevron.style.transform = "rotate(180deg)";
+  }
+}
+
+function closeCommandMenu() {
+  const sheet = document.getElementById('command-menu-sheet');
+  const backdrop = document.getElementById('command-menu-backdrop');
+  const chevron = document.getElementById('menu-chevron');
+  if (sheet) sheet.classList.remove('open');
+  if (backdrop) backdrop.classList.add('hidden');
+  if (chevron) chevron.style.transform = "rotate(0deg)";
+}
+
+function setHeaderTitle(sectionKey) {
+  const titleEl = document.getElementById('header-title');
+  if (titleEl) {
+    titleEl.innerText = SECTION_TITLES[sectionKey] || "Fellowship";
+  }
+}
+
 function goHome() {
+  closeCommandMenu();
   const campView = document.getElementById('campaigns-collection-view');
   if (campView && !campView.classList.contains('hidden')) {
-    closeCampaignCollection();
+    if (typeof closeCampaignCollection === 'function') closeCampaignCollection();
     return;
   }
-
-  let activeTab = "";
-  document.querySelectorAll('.tab-content').forEach(e => {
-    if (e.classList.contains('active')) activeTab = e.id;
-  });
-
-  const adminTools = [
-    'tab-members', 'tab-contribution', 'tab-give', 'tab-reports',
-    'tab-balance', 'tab-campaigns', 'tab-groups', 'tab-ministries',
-    'tab-programs', 'tab-announcements'
-  ];
-
-  if (ADMIN_EMAILS.includes(currentUserEmail) && adminTools.includes(activeTab)) {
-    openAppSection('admin-portal');
-  } else {
-    forceHome();
-  }
+  forceHome();
 }
 
 function forceHome() {
-  document.getElementById('bottom-nav-bar').style.display = 'none';
-  document.getElementById('btn-home').classList.add('hidden');
+  closeCommandMenu();
+  const navBar = document.getElementById('bottom-nav-bar');
+  if (navBar) navBar.style.display = 'none';
+
+  const backBtn = document.getElementById('btn-home');
+  if (backBtn) backBtn.classList.add('hidden');
+
+  setHeaderTitle('home');
+
   document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
-  applySecurityRules();
+  const homeTab = document.getElementById('dashboard-home');
+  if (homeTab) homeTab.classList.add('active');
+
+  const scrollBox = document.querySelector('.scrollable-content');
+  if (scrollBox) scrollBox.scrollTop = 0;
+
+  if (typeof applySecurityRules === 'function') applySecurityRules(false);
 }
 
 function openAppSection(section) {
-  document.getElementById('btn-home').classList.remove('hidden');
+  closeCommandMenu();
+  const backBtn = document.getElementById('btn-home');
+  if (backBtn) backBtn.classList.remove('hidden');
+
   const navBar = document.getElementById('bottom-nav-bar');
+  setHeaderTitle(section);
 
   if (section === 'finance') {
-    navBar.style.display = 'flex';
+    if (navBar) navBar.style.display = 'flex';
     switchTab('contribution');
   } else {
-    navBar.style.display = 'none';
+    if (navBar) navBar.style.display = 'none';
     switchTab(section);
     if (section === 'announcements' && typeof changeAnnounceTarget === 'function') {
       changeAnnounceTarget();
     }
+    if (section === 'gallery-manage' && typeof renderGallery === 'function') {
+      renderGallery();
+    }
   }
+
+  const scrollBox = document.querySelector('.scrollable-content');
+  if (scrollBox) scrollBox.scrollTop = 0;
 }
 
 function openGiveTab() {
