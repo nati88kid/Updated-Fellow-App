@@ -1,5 +1,5 @@
 // ==========================================
-// 1. ANNOUNCEMENT WIZARD
+// 1. BROADCAST / ANNOUNCEMENT WIZARD
 // ==========================================
 let selectedAnnounceMembers = [];
 
@@ -31,7 +31,7 @@ function changeAnnounceTarget() {
   select.innerHTML = "";
   selectedAnnounceMembers = [];
   if (tagsContainer) tagsContainer.innerHTML = "";
-  previewEl.classList.add('hidden');
+  if (previewEl) previewEl.classList.add('hidden');
 
   if (type.includes("Specific")) {
     container.classList.remove('hidden');
@@ -84,7 +84,7 @@ function filterAnnounceTarget() {
     dropdown.classList.remove('hidden');
     matches.forEach(m => {
       const safeName = String(m.FullName).replace(/'/g, "\\'");
-      dropdown.innerHTML += `<div onclick="selectAnnounceName('${safeName}')" class="px-3 py-2 text-sm text-white hover:bg-yellow-600 cursor-pointer border-b border-slate-600 last:border-0">${m.FullName}</div>`;
+      dropdown.innerHTML += `<div onclick="selectAnnounceName('${safeName}')" class="px-3.5 py-2.5 text-sm text-slate-800 hover:bg-[#E6F0F0] cursor-pointer border-b border-slate-100 last:border-0">${m.FullName}</div>`;
     });
   } else {
     dropdown.classList.add('hidden');
@@ -97,7 +97,7 @@ function renderAnnounceMemberTags() {
   container.innerHTML = "";
   selectedAnnounceMembers.forEach(name => {
     const safeName = String(name).replace(/'/g, "\\'");
-    container.innerHTML += `<div class="bg-yellow-900/40 border border-yellow-700 text-yellow-300 text-xs px-3 py-1.5 rounded-full flex items-center gap-2 shadow">${name} <button onclick="removeAnnounceMember('${safeName}')" class="hover:text-red-400 ml-1"><i class="fa-solid fa-xmark"></i></button></div>`;
+    container.innerHTML += `<div class="bg-[#E6F0F0] border border-[#0F3D3E]/20 text-[#0F3D3E] text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-2">${name} <button onclick="removeAnnounceMember('${safeName}')" class="hover:text-red-600"><i class="fa-solid fa-xmark"></i></button></div>`;
   });
 }
 
@@ -118,8 +118,11 @@ function removeAnnounceMember(name) {
 }
 
 function updateAnnouncePreview() {
-  const type = document.getElementById('announce-target-type').value;
+  const typeEl = document.getElementById('announce-target-type');
   const previewEl = document.getElementById('announce-recipient-preview');
+  if (!typeEl || !previewEl) return;
+
+  const type = typeEl.value;
   let targetName = "";
 
   if (type === "Specific City" || type === "Specific Small Group" || type === "Specific Ministry Group") {
@@ -163,14 +166,14 @@ function updateAnnouncePreview() {
 
   recipients = recipients.filter(m => m.Email && m.Email.includes('@'));
   if (recipients.length === 0) {
-    previewEl.innerHTML = "<span class='text-red-400'><i class='fa-solid fa-triangle-exclamation'></i> No valid emails found.</span>";
+    previewEl.innerHTML = "<span class='text-red-600'><i class='fa-solid fa-triangle-exclamation mr-1'></i>No valid emails found.</span>";
     previewEl.classList.remove('hidden');
     return;
   }
 
   let firstNames = recipients.map(m => String(m.FullName).trim().split(' ')[0]);
   firstNames = [...new Set(firstNames)];
-  previewEl.innerHTML = `<span class='text-yellow-400 font-bold'>Recipients (${firstNames.length}):</span> ` + firstNames.join(', ');
+  previewEl.innerHTML = `<span class='text-[#0F3D3E] font-bold'>Recipients (${firstNames.length}):</span> <span class='text-slate-600 font-medium'>${firstNames.join(', ')}</span>`;
   previewEl.classList.remove('hidden');
 }
 
@@ -197,7 +200,7 @@ async function sendAnnouncement() {
   if (!subject || !message) return alert("A Subject and Message are required!");
   if (type.includes("Specific") && type !== "Specific Member" && !targetName) return alert("Please select your specific target from the menu.");
 
-  setStatus("Blasting Announcement...", false, true);
+  setStatus("Sending Broadcast...", false, true);
   const res = await apiCall('sendAnnouncement', { type: type, targetName: targetName, subject: subject, message: message });
 
   if (res.ok) {
@@ -237,13 +240,13 @@ function sendBulkCampaignReminder(campaignName) {
 
   const confirmText = `
     <div class="text-left mb-3">
-      <p class="text-xs text-slate-400 mb-1"><span class="font-bold text-blue-400">To:</span> ${count} Unpaid Members</p>
-      <p class="text-xs text-slate-400"><span class="font-bold text-blue-400">Subject:</span> ${subject}</p>
+      <p class="text-xs text-slate-600 mb-1"><span class="font-bold text-[#0F3D3E]">To:</span> ${count} Unpaid Members</p>
+      <p class="text-xs text-slate-600"><span class="font-bold text-[#0F3D3E]">Subject:</span> ${subject}</p>
     </div>
-    <div class="bg-slate-900 p-4 rounded-lg border border-slate-700 text-left text-xs text-slate-300 mb-4 max-h-40 overflow-y-auto shadow-inner">
+    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-left text-xs text-slate-700 mb-4 max-h-40 overflow-y-auto leading-relaxed">
       ${previewBody}
     </div>
-    <p class="text-sm font-bold text-white text-center">Blast this email to all ${count} members?</p>
+    <p class="text-sm font-bold text-slate-900 text-center">Send this reminder to all ${count} members?</p>
   `;
 
   confirmAction(confirmText, async function() {
@@ -290,13 +293,13 @@ function sendPaymentReminder(memberName, type, extraData = "") {
   const previewBody = body.replace(/\n/g, '<br>');
   const confirmText = `
     <div class="text-left mb-3">
-      <p class="text-xs text-slate-400 mb-1"><span class="font-bold text-blue-400">To:</span> ${member.Email}</p>
-      <p class="text-xs text-slate-400"><span class="font-bold text-blue-400">Subject:</span> ${subject}</p>
+      <p class="text-xs text-slate-600 mb-1"><span class="font-bold text-[#0F3D3E]">To:</span> ${member.Email}</p>
+      <p class="text-xs text-slate-600"><span class="font-bold text-[#0F3D3E]">Subject:</span> ${subject}</p>
     </div>
-    <div class="bg-slate-900 p-4 rounded-lg border border-slate-700 text-left text-xs text-slate-300 mb-4 max-h-40 overflow-y-auto shadow-inner">
+    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-left text-xs text-slate-700 mb-4 max-h-40 overflow-y-auto leading-relaxed">
       ${previewBody}
     </div>
-    <p class="text-sm font-bold text-white text-center">Send this email now?</p>
+    <p class="text-sm font-bold text-slate-900 text-center">Send this email now?</p>
   `;
 
   confirmAction(confirmText, async function() {
