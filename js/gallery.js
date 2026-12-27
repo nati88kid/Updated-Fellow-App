@@ -1,86 +1,85 @@
 // ==========================================
-// 1. PUBLIC PHOTO GALLERY & MEDIA MANAGER
+// 1. PUBLIC FILMSTRIP GALLERY & MEDIA WORKSPACE
 // ==========================================
 function renderGallery() {
-  const myProfile = appData.members.find(m => String(m.Email).trim().toLowerCase() === currentUserEmail);
-  const myName = myProfile ? myProfile.FullName : null;
-  let canManageGallery = ADMIN_EMAILS.includes(currentUserEmail);
+  const canManage = typeof canUserManageGallery === 'function' ? canUserManageGallery() : false;
+  const photos = appData.gallery ? [...appData.gallery].reverse() : [];
 
-  if (myName) {
-    const mediaGroup = appData.ministries.find(m => String(m.GroupName).trim().toLowerCase() === 'media');
-    if (mediaGroup) {
-      const coords = String(mediaGroup.Coordinator || "").toLowerCase();
-      const mems = String(mediaGroup.MembersList || "").toLowerCase();
-      const me = myName.toLowerCase();
-      if (coords.includes(me) || mems.includes(me)) {
-        canManageGallery = true;
-      }
-    }
-  }
-
-  const managerWidgets = document.querySelectorAll('.gallery-manager-widget');
-  managerWidgets.forEach(widget => {
-    if (canManageGallery) widget.classList.remove('hidden');
-    else widget.classList.add('hidden');
-  });
-
+  // A. Public Home Filmstrip (100% clean, no admin buttons)
   const publicContainers = document.querySelectorAll('.dynamic-public-gallery');
-  if (!appData.gallery || appData.gallery.length === 0) {
+  if (photos.length === 0) {
     publicContainers.forEach(container => {
       container.innerHTML = "";
       container.classList.add('hidden');
     });
-    return;
+  } else {
+    let html = `
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Recent Highlights</p>
+        <span class="text-[11px] font-semibold text-slate-400">${photos.length} photos</span>
+      </div>
+      <div class="flex overflow-x-auto gap-3 pb-3 snap-x snap-mandatory scroll-smooth no-scrollbar">
+    `;
+
+    photos.forEach((photo, index) => {
+      html += `
+        <div onclick="openLightbox(${index})" class="shrink-0 w-60 h-40 snap-start bg-white rounded-2xl border border-slate-200 overflow-hidden relative shadow-xs cursor-pointer group">
+          <img src="${photo.PhotoUrl}" alt="Fellowship photo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent p-3 pt-8 pointer-events-none">
+            <p class="text-white text-xs font-semibold truncate">${photo.Caption || "Fellowship Moment"}</p>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+
+    publicContainers.forEach(container => {
+      container.innerHTML = html;
+      container.classList.remove('hidden');
+
+      const scrollBox = container.querySelector('.overflow-x-auto');
+      if (scrollBox) {
+        if (scrollBox.slideInterval) clearInterval(scrollBox.slideInterval);
+        scrollBox.slideInterval = setInterval(() => {
+          if (scrollBox.matches(':hover') || scrollBox.matches(':active')) return;
+          const maxScroll = scrollBox.scrollWidth - scrollBox.clientWidth;
+          if (maxScroll <= 10) return;
+          if (scrollBox.scrollLeft >= maxScroll - 10) {
+            scrollBox.scrollTo({ left: 0, behavior: 'smooth' });
+          } else {
+            scrollBox.scrollBy({ left: 252, behavior: 'smooth' });
+          }
+        }, 4000);
+      }
+    });
   }
 
-  let html = `
-    <div class="flex items-center gap-2 mb-3 ml-2 pr-2">
-      <i class="fa-solid fa-camera-retro text-slate-500 text-sm"></i>
-      <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Recent Highlights</h3>
-    </div>
-    <div class="flex overflow-x-auto gap-4 pb-4 snap-x snap-mandatory scroll-smooth custom-scrollbar">
-  `;
-
-  const photos = [...appData.gallery].reverse();
-  photos.forEach((photo, index) => {
-    const safePhotoId = String(photo.PhotoId).replace(/'/g, "\\'");
-    const deleteBtn = canManageGallery
-      ? `<button onclick="event.stopPropagation(); deleteGalleryPhoto('${safePhotoId}')" class="absolute top-2 right-2 bg-red-600/90 hover:bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg backdrop-blur-sm transition"><i class="fa-solid fa-trash text-xs"></i></button>`
-      : '';
-
-    html += `
-      <div class="shrink-0 w-64 h-40 snap-center bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden relative shadow-lg group">
-        <img src="${photo.PhotoUrl}" onclick="openLightbox(${index})" alt="Event" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300">
-        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-3 pt-8 pointer-events-none">
-          <p class="text-white text-xs font-bold drop-shadow-md">${photo.Caption || "Fellowship Event"}</p>
-        </div>
-        ${deleteBtn}
-      </div>
-    `;
-  });
-  html += `</div>`;
-
-  publicContainers.forEach(container => {
-    container.innerHTML = html;
-    container.classList.remove('hidden');
-
-    const scrollBox = container.querySelector('.overflow-x-auto');
-    if (scrollBox) {
-      if (scrollBox.slideInterval) clearInterval(scrollBox.slideInterval);
-      scrollBox.slideInterval = setInterval(() => {
-        if (scrollBox.matches(':hover') || scrollBox.matches(':active')) return;
-        const maxScroll = scrollBox.scrollWidth - scrollBox.clientWidth;
-        if (scrollBox.scrollLeft >= maxScroll - 10) {
-          scrollBox.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-          scrollBox.scrollBy({ left: 272, behavior: 'smooth' });
-        }
-      }, 3500);
+  // B. Dedicated Media Manager Grid (Menu -> Media & Photos)
+  const manageGrid = document.getElementById('gallery-manage-grid');
+  if (manageGrid) {
+    if (photos.length === 0) {
+      manageGrid.innerHTML = `<div class="col-span-2 swiss-card p-6 text-center text-sm text-slate-400">No photos uploaded yet.</div>`;
+    } else {
+      manageGrid.innerHTML = photos.map((photo, index) => {
+        const safePhotoId = String(photo.PhotoId).replace(/'/g, "\\'");
+        const delBtn = canManage
+          ? `<button onclick="event.stopPropagation(); deleteGalleryPhoto('${safePhotoId}')" class="absolute top-2 right-2 bg-white/95 hover:bg-red-600 text-red-600 hover:text-white w-8 h-8 rounded-full flex items-center justify-center shadow-md transition"><i class="fa-solid fa-trash text-xs"></i></button>`
+          : '';
+        return `
+          <div onclick="openLightbox(${index})" class="relative rounded-2xl overflow-hidden bg-white border border-slate-200 aspect-[4/3] shadow-xs cursor-pointer group">
+            <img src="${photo.PhotoUrl}" alt="Gallery item" class="w-full h-full object-cover">
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 to-transparent p-2.5 pt-6 pointer-events-none">
+              <p class="text-white text-[11px] font-semibold truncate">${photo.Caption || "Fellowship Moment"}</p>
+            </div>
+            ${delBtn}
+          </div>
+        `;
+      }).join('');
     }
-  });
+  }
 }
 
-// Delete a photo from the gallery (matches backend deleteGalleryPhoto)
 function deleteGalleryPhoto(photoId) {
   confirmAction('Delete this photo from the gallery?', async function() {
     setStatus("Deleting photo...", false, true);
@@ -121,11 +120,9 @@ function closeLightbox() {
 
 function changeLightboxImage(direction) {
   if (window.event) window.event.stopPropagation();
-
   currentLightboxIndex += direction;
   if (currentLightboxIndex < 0) currentLightboxIndex = lightboxPhotos.length - 1;
   if (currentLightboxIndex >= lightboxPhotos.length) currentLightboxIndex = 0;
-
   updateLightboxUI();
 }
 
@@ -137,7 +134,7 @@ function updateLightboxUI() {
   const capEl = document.getElementById('lightbox-caption');
 
   if (imgEl) imgEl.src = photo.PhotoUrl;
-  if (capEl) capEl.innerText = photo.Caption || "Fellowship Event";
+  if (capEl) capEl.innerText = photo.Caption || "Fellowship Moment";
 }
 
 // ==========================================
@@ -207,7 +204,7 @@ async function uploadToGallery(btn) {
     if (res && res.ok) {
       fileInput.value = "";
       widget.querySelector('.gallery-caption-input').value = "";
-      alert("Upload successful! 📸 The gallery has been updated.");
+      alert("Upload successful! The gallery has been updated.");
       await loadAllData();
     } else {
       alert("Upload failed: " + (res ? res.error : "Unknown error"));
